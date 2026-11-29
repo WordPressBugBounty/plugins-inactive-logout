@@ -2,6 +2,9 @@
 
 namespace Codemanas\InactiveLogout;
 
+use Codemanas\InactiveLogout\Helpers\RedirectHelper;
+use Codemanas\InactiveLogout\Helpers\SettingsHelper;
+
 class LogoutHandler {
 
 	protected $settings = false;
@@ -10,7 +13,7 @@ class LogoutHandler {
 		add_filter( 'logout_redirect', [ $this, 'logout_redirect' ], 99, 3 );
 		add_action( 'wp_logout', [ $this, 'wp_logout' ], 99 );
 
-		$this->settings = Helpers::getInactiveSettingsData();
+		$this->settings = SettingsHelper::getData();
 	}
 
 
@@ -41,7 +44,7 @@ class LogoutHandler {
 	 */
 	public function logout_redirect( $redirect_to, $requested_redirect_to, $current_user ) {
 		if ( ! empty( $this->settings ) ) {
-			$redirect_to = Helpers::getLogoutRedirectPage( $this->settings );
+			$redirect_to = RedirectHelper::getLogoutRedirectPage( $this->settings );
 		}
 
 		return apply_filters( 'ina_logout_redirect_url', $redirect_to, $current_user );

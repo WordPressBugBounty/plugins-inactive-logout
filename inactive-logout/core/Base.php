@@ -2,8 +2,20 @@
 
 namespace Codemanas\InactiveLogout;
 
+use Codemanas\InactiveLogout\Backend\UsersTable;
 use Codemanas\InactiveLogout\Controllers\AdminController;
 use Codemanas\InactiveLogout\Controllers\AjaxController;
+use Codemanas\InactiveLogout\Helpers\CompatibilityHelper;
+use Codemanas\InactiveLogout\Helpers\FormatHelper;
+use Codemanas\InactiveLogout\Helpers\OptionHelper;
+use Codemanas\InactiveLogout\Helpers\RedirectHelper;
+use Codemanas\InactiveLogout\Helpers\SessionHelper;
+use Codemanas\InactiveLogout\Helpers\SettingsHelper;
+
+// Prevent direct access.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class Bootstrap
@@ -12,54 +24,57 @@ use Codemanas\InactiveLogout\Controllers\AjaxController;
  */
 class Base {
 
-	private $settings;
+    private $settings;
 
-	public $message;
+    public $message;
 
-	/**
-	 * Bootstrap constructor.
-	 */
-	public function __construct() {
-		if ( version_compare( INACTIVE_LOGOUT_REQUIRED_PHP, PHP_VERSION, '>' ) ) {
-			$this->message = sprintf(
-				esc_html__( 'PHP version %1$s or greater is required for %2$s. Please update your PHP version in order to use the plugin.', 'inactive-logout' ),
-				INACTIVE_LOGOUT_REQUIRED_PHP,
-				esc_html__( 'Inactive Logout', 'inactive-logout' )
-			);
+    /**
+     * Bootstrap constructor.
+     */
+    public function __construct() {
+        if ( version_compare( INACTIVE_LOGOUT_REQUIRED_PHP, PHP_VERSION, '>' ) ) {
+            $this->message = sprintf(
+                    /* translators: 1: Required PHP version, 2: Plugin name. */
+                    esc_html__( 'PHP version %1$s or greater is required for %2$s. Please update your PHP version in order to use the plugin.', 'inactive-logout' ),
+                    INACTIVE_LOGOUT_REQUIRED_PHP,
+                    esc_html__( 'Inactive Logout', 'inactive-logout' )
+            );
 
-			add_action( 'admin_notices', [ $this, 'admin_notice' ] );
-		} else {
-			add_action( 'plugins_loaded', [ $this, 'loaded' ] );
-			add_action( 'init', [ $this, 'init' ] );
+            add_action( 'admin_notices', [ $this, 'admin_notice' ] );
+        } else {
+            add_action( 'plugins_loaded', [ $this, 'loaded' ] );
+            add_action( 'init', [ $this, 'init' ] );
 
-			add_action( 'wp_enqueue_scripts', [ $this, 'scripts' ] );
-			add_action( 'admin_enqueue_scripts', [ $this, 'scripts' ] );
-			add_filter( 'plugin_action_links', [ $this, 'action_link' ], 10, 2 );
-			add_filter( 'auth_cookie_expiration', [ $this, 'auth_expiration' ], 10, 3 );
-		}
+            add_action( 'wp_enqueue_scripts', [ $this, 'scripts' ] );
+            add_action( 'admin_enqueue_scripts', [ $this, 'scripts' ] );
+            add_action( 'admin_notices', [ CompatibilityHelper::class, 'renderNotice' ] );
+            add_action( 'ina_notices', [ CompatibilityHelper::class, 'renderSettingsPageNotice' ] );
+            add_filter( 'plugin_action_links', [ $this, 'action_link' ], 10, 2 );
+            add_filter( 'auth_cookie_expiration', [ $this, 'auth_expiration' ], 10, 3 );
+        }
 
-		add_action( 'in_plugin_update_message-' . INACTIVE_LOGOUT_ABS_NAME, function ( $plugin_data ) {
-			$this->version_update_warning( INACTIVE_LOGOUT_VERSION, $plugin_data['new_version'] );
-		} );
-	}
+        add_action( 'in_plugin_update_message-' . INACTIVE_LOGOUT_ABS_NAME, function ( $plugin_data ) {
+            $this->version_update_warning( INACTIVE_LOGOUT_VERSION, $plugin_data['new_version'] );
+        } );
+    }
 
-	/**
-	 * Major Version Upgrade Notice
-	 *
-	 * @param $current_version
-	 * @param $new_version
-	 *
-	 * @since 3.0.0
-	 * @author Deepen
-	 */
-	public function version_update_warning( $current_version, $new_version ) {
-		$current_version_minor_part = explode( '.', $current_version )[0];
-		$new_version_minor_part     = explode( '.', $new_version )[0];
+    /**
+     * Major Version Upgrade Notice
+     *
+     * @param $current_version
+     * @param $new_version
+     *
+     * @since 3.0.0
+     * @author Deepen
+     */
+    public function version_update_warning( $current_version, $new_version ) {
+        $current_version_minor_part = explode( '.', $current_version )[0];
+        $new_version_minor_part     = explode( '.', $new_version )[0];
 
-		if ( $current_version_minor_part === $new_version_minor_part ) {
-			return;
-		}
-		?>
+        if ( $current_version_minor_part === $new_version_minor_part ) {
+            return;
+        }
+        ?>
         <hr class="ina-major-update-warning__separator"/>
         <div class="ina-major-update-warning">
             <div class="ina-major-update-warning__icon">
@@ -67,291 +82,308 @@ class Base {
             </div>
             <div class="ina-major-update-warning_wrapper">
                 <div class="ina-major-update-warning__title">
-					<?php esc_html_e( 'Heads up, Please backup before upgrade!', 'inactive-logout' ); ?>
+                    <?php esc_html_e( 'Heads up, Please backup before upgrade!', 'inactive-logout' ); ?>
                 </div>
                 <div class="ina-major-update-warning__message">
-					<?php
-					esc_html_e( 'The latest update includes some substantial changes across different areas of the plugin. We highly recommend you backup your site before upgrading, and make sure you first update in a staging environment', 'inactive-logout' );
-					?>
+                    <?php
+                    esc_html_e( 'The latest update includes some substantial changes across different areas of the plugin. We highly recommend you backup your site before upgrading, and make sure you first update in a staging environment', 'inactive-logout' );
+                    ?>
                 </div>
             </div>
         </div>
-		<?php
-	}
+        <?php
+    }
 
-	public function admin_notice() {
-		printf( '<div class="notice notice-error is-dismissible"><p>%1$s</p></div>', $this->message );
-	}
+    public function admin_notice() {
+        printf( '<div class="notice notice-error is-dismissible"><p>%1$s</p></div>', esc_html( $this->message ) );
+    }
 
-	/**
-	 * Init the methods
-	 *
-	 * @since 3.0.0
-	 * @author Deepen
-	 */
-	public function loaded() {
-		$this->settings = Helpers::getInactiveSettingsData();
-		$this->loadDependencies();
+    /**
+     * Init the methods
+     *
+     * @since 3.0.0
+     * @author Deepen
+     */
+    public function loaded() {
+        $this->settings = SettingsHelper::getData();
+        $this->loadDependencies();
 
-		load_plugin_textdomain( 'inactive-logout', false, trailingslashit( basename( dirname( __DIR__ ) ) ) . 'lang/' );
-	}
+        load_plugin_textdomain( 'inactive-logout', false, trailingslashit( basename( dirname( __DIR__ ) ) ) . 'lang/' );
+    }
 
-	public function init() {
-		$this->settings = Helpers::getInactiveSettingsData();
-	}
+    public function init() {
+        $this->settings = SettingsHelper::getData();
+    }
 
-	/**
-	 * Load the dependencies
-	 *
-	 * @since 3.0.0
-	 * @author Deepen
-	 */
-	public function loadDependencies() {
-		$disable_feature = ! empty( $this->settings->advanced['disabled_feature'] ) ? $this->settings->advanced['disabled_feature'] : false;
-		if ( ! $disable_feature ) {
-			#if ( ! $disable_feature && ( is_user_logged_in() || $this->settings->popup_behaviour == "2" ) ) {
-			Modal::instance();
-		}
+    /**
+     * Load the dependencies
+     *
+     * @since 3.0.0
+     * @author Deepen
+     */
+    public function loadDependencies() {
+        $disable_feature = ! empty( $this->settings->advanced['disabled_feature'] ) ? $this->settings->advanced['disabled_feature'] : false;
+        Toast::instance();
 
-		Compatibility::getInstance();
-		AjaxController::getInstance();
-		Users::getInstance();
-		AdminController::getInstance();
+        if ( ! $disable_feature ) {
+            #if ( ! $disable_feature && ( is_user_logged_in() || $this->settings->popup_behaviour == "2" ) ) {
+            Modal::instance();
+        }
 
-		if ( ( ! empty( $this->settings->advanced ) && ! empty( $this->settings->advanced['disabled_concurrent_login'] ) ) || ! empty( $this->settings->concurrent_enabled ) ) {
-			ConcurrentLogin::getInstance();
-		}
+        Compatibility::getInstance();
+        AjaxController::getInstance();
+        Users::getInstance();
+        AdminController::getInstance();
+        UsersTable::getInstance();
 
-		if ( ! wp_doing_ajax() && ( ( ! empty( $this->settings->advanced ) && ! empty( $this->settings->advanced['redirect_page'] ) ) || ! empty( $this->settings->enabled_redirect ) ) ) {
-			LogoutHandler::getInstance();
-		}
-	}
+        // The enforcer evaluates the global setting and per-role settings for
+        // each user, including users who are not logged in yet.
+        ConcurrentLogin::getInstance();
 
-	/**
-	 * Enqueue scripts
-	 *
-	 * @param $hook
-	 *
-	 * @author Deepen
-	 *
-	 * @since 3.0.0
-	 */
-	public function scripts( $hook ) {
-		if ( is_user_logged_in() || $this->settings->popup_behaviour == "2" ) {
-			if ( $hook == "settings_page_inactive-logout" || $hook == "plugins.php" || $hook == "toplevel_page_inactive-logout" ) {
-				wp_enqueue_style( 'inactive-logout-admin', INACTIVE_LOGOUT_DIR_URI . 'public/scripts/admin.css', false, INACTIVE_LOGOUT_VERSION );
-			}
+        if ( ! wp_doing_ajax() && ( ( ! empty( $this->settings->advanced ) && ! empty( $this->settings->advanced['redirect_page'] ) ) || ! empty( $this->settings->enabled_redirect ) ) ) {
+            LogoutHandler::getInstance();
+        }
+    }
 
-			if ( $hook == "settings_page_inactive-logout" || $hook == "toplevel_page_inactive-logout" ) {
-				//Remove all admin notices from inactive settings screen page.
-				remove_all_actions( 'admin_notices' );
+    /**
+     * Enqueue scripts
+     *
+     * @param $hook
+     *
+     * @author Deepen
+     *
+     * @since 3.0.0
+     */
+    public function scripts( $hook ) {
+        if ( is_user_logged_in() || $this->settings->popup_behaviour == "2" ) {
+            if ( $hook == "settings_page_inactive-logout" || $hook == "plugins.php" || $hook == "toplevel_page_inactive-logout" ) {
+                wp_enqueue_style( 'inactive-logout-admin', INACTIVE_LOGOUT_DIR_URI . 'public/styles/admin.css', false, INACTIVE_LOGOUT_VERSION );
+            }
 
-				//Enqueue editor
-				wp_enqueue_editor();
+            if ( $hook == "settings_page_inactive-logout" || $hook == "toplevel_page_inactive-logout" ) {
+                // Remove unrelated admin notices; save confirmations render as a toast in the settings template.
+                remove_all_actions( 'admin_notices' );
 
-				//Vendor scripts
-				wp_enqueue_script( 'inactive-logout-select2', INACTIVE_LOGOUT_DIR_URI . 'public/vendor/select2/js/select2.full.min.js', [ 'jquery' ], INACTIVE_LOGOUT_VERSION, true );
-				wp_enqueue_style( 'inactive-logout-select2', INACTIVE_LOGOUT_DIR_URI . 'public/vendor/select2/css/select2.min.css', false, INACTIVE_LOGOUT_VERSION );
-				wp_enqueue_script( 'inactive-logout-admin', INACTIVE_LOGOUT_DIR_URI . 'public/scripts/admin.js', [], INACTIVE_LOGOUT_VERSION, true );
-				wp_localize_script( 'inactive-logout-admin', 'inactive_logout', [
-					'wp_version'  => get_bloginfo( 'version' ),
-					'ina_version' => INACTIVE_LOGOUT_VERSION,
-					'security'    => wp_create_nonce( '_ina_security_nonce' ),
-				] );
-			}
+                //Enqueue editor
+                wp_enqueue_editor();
 
-			$disable_feature = false;
-			$ina_logout_time = $this->settings->logout_time;
+                wp_enqueue_script( 'inactive-logout-admin', INACTIVE_LOGOUT_DIR_URI . 'public/scripts/admin.js', [], INACTIVE_LOGOUT_VERSION, true );
+                wp_localize_script( 'inactive-logout-admin', 'inactive_logout', [
+                        'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+                        'wp_version'  => get_bloginfo( 'version' ),
+                        'ina_version' => INACTIVE_LOGOUT_VERSION,
+                        'security'    => wp_create_nonce( '_ina_security_nonce' ),
+                        'i18n'        => [
+                                'clear'        => __( 'Clear', 'inactive-logout' ),
+                                'searching'    => __( 'Searching…', 'inactive-logout' ),
+                                'noResults'    => __( 'No results found', 'inactive-logout' ),
+                                /* translators: %d: Minimum number of characters. */
+                                'minLength'    => __( 'Enter at least %d characters', 'inactive-logout' ),
+                                'searchFailed' => __( 'Search failed. Please try again.', 'inactive-logout' ),
+                                'invalidUrl'   => __( 'Please enter a valid URL.', 'inactive-logout' ),
+                                'saveFailed'   => __( 'Unable to save settings. Please try again.', 'inactive-logout' ),
+                                'resetFailed'  => __( 'Unable to reset settings. Please try again.', 'inactive-logout' ),
+                                'toastFailed'  => __( 'Unable to load the toast preview.', 'inactive-logout' ),
+                                'selectRoles'  => __( 'Select user roles', 'inactive-logout' ),
+                                'searchPages'  => __( 'Search by page name or "External page redirect"…', 'inactive-logout' ),
+                                'addUrlOrPage' => __( 'Add URL or search by page name…', 'inactive-logout' ),
+                        ],
+                ] );
+            }
 
-			//if advanced options
-			if ( ! empty( $this->settings->advanced ) ) {
-				$ina_logout_time = ! empty( $this->settings->advanced['timeout'] ) ? $this->settings->advanced['timeout'] * 60 : 15 * 60;
-				$disable_feature = ! empty( $this->settings->advanced['disabled_feature'] ) ? $this->settings->advanced['disabled_feature'] : false;
-			}
+            $disable_feature = false;
+            $ina_logout_time = $this->settings->logout_time;
 
-			//Message content
-			if ( ! empty( $this->settings->warn_only_enable ) ) {
-				$message_content  = Helpers::get_option( '__ina_warn_message' );
-				$replaced_content = str_replace( '{wakup_timout}', Helpers::convertToMinutes( $ina_logout_time ), $message_content );
-				if ( function_exists( 'icl_register_string' ) ) {
-					icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_wakeup_text', esc_html( $replaced_content ) );
-					$message_content = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_wakeup_text', $replaced_content ) );
-				} else {
-					$message_content = wpautop( $replaced_content );
-				}
-			} else {
-				if ( function_exists( 'icl_register_string' ) ) {
-					icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_popup_text', esc_html( Helpers::get_option( '__ina_logout_message' ) ) );
-					icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_after_logout_text', esc_html( Helpers::get_option( '__ina_after_logout_message' ) ) );
-					$message_content      = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_popup_text', Helpers::get_option( '__ina_logout_message' ) ) );
-					$after_logout_content = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_popup_text', Helpers::get_option( '__ina_after_logout_message' ) ) );
-				} else {
-					$message_content      = wpautop( Helpers::get_option( '__ina_logout_message' ) );
-					$after_logout_content = wpautop( Helpers::get_option( '__ina_after_logout_message' ) );
-				}
-			}
+            //if advanced options
+            if ( ! empty( $this->settings->advanced ) ) {
+                $ina_logout_time = ! empty( $this->settings->advanced['timeout'] ) ? $this->settings->advanced['timeout'] * 60 : 15 * 60;
+                $disable_feature = ! empty( $this->settings->advanced['disabled_feature'] ) ? $this->settings->advanced['disabled_feature'] : false;
+            }
 
-			if ( ! $disable_feature ) {
-				$ina_popup_modal = Helpers::get_option( '__ina_logout_popup_localizations' );
-				$data            = [
-					'ajaxurl'  => admin_url( 'admin-ajax.php' ),
-					'modal'    => apply_filters( 'ina_popup_modal_text', [
-						'ok'                           => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['text_ok'] ) ? $ina_popup_modal['text_ok'] : __( 'Ok', 'inactive-logout' ),
-						'close'                        => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['text_close'] ) ? $ina_popup_modal['text_close'] : __( 'Close without Reloading', 'inactive-logout' ),
-						'login_wait'                   => __( 'Logging in. Please wait', 'inactive-logout' ),
-						'continue'                     => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['continue_browsing_text'] ) ? $ina_popup_modal['continue_browsing_text'] : __( 'Continue Browsing', 'inactive-logout' ),
-						'wakeup_continue'              => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['wakeup_cta'] ) ? $ina_popup_modal['wakeup_cta'] : __( 'Ok', 'inactive-logout' ),
-						'headerText'                   => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['popup_heading_text'] ) ? $ina_popup_modal['popup_heading_text'] : __( 'Session Timeout', 'inactive-logout' ),
-						'message'                      => $message_content,
-						'logout_message'               => ! empty( $after_logout_content ) ? $after_logout_content : apply_filters( 'ina__logout_message', '<p>' . esc_html__( 'You have been logged out because of inactivity.', 'inactive-logout' ) . '</p>' ),
-						'disableCloseWithoutReloadBtn' => ! empty( Helpers::get_option( '__ina_disable_close_without_reload' ) ) ? Helpers::get_option( '__ina_disable_close_without_reload' ) : ''
-					] ),
-					'settings' => [
-						'timeout'                    => ! empty( $ina_logout_time ) ? absint( $ina_logout_time ) : 15 * 60,
-						'disable_countdown'          => ! empty( $this->settings->disable_prompt_timer ),
-						'warn_message_enabled'       => ! empty( $this->settings->warn_only_enable ),
-						'countdown_timeout'          => ! empty( $this->settings->prompt_countdown_timer ) ? absint( $this->settings->prompt_countdown_timer ) : 10,
-						'disable_automatic_redirect' => ! empty( $this->settings->enabled_redirect ) && ! empty( $this->settings->automatic_redirect )
-					],
-					'security' => wp_create_nonce( '_inaajax' ),
-				];
+            //Message content
+            if ( ! empty( $this->settings->warn_only_enable ) ) {
+                $message_content  = OptionHelper::get( '__ina_warn_message' );
+                $replaced_content = str_replace( '{wakup_timout}', FormatHelper::toMinutes( $ina_logout_time ), $message_content );
+                if ( function_exists( 'icl_register_string' ) ) {
+                    icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_wakeup_text', esc_html( $replaced_content ) );
+                    $message_content = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_wakeup_text', $replaced_content ) );
+                } else {
+                    $message_content = wpautop( $replaced_content );
+                }
+            } else {
+                if ( function_exists( 'icl_register_string' ) ) {
+                    icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_popup_text', esc_html( OptionHelper::get( '__ina_logout_message' ) ) );
+                    icl_register_string( 'inactive-logout', 'inactive_logout_dynamic_after_logout_text', esc_html( OptionHelper::get( '__ina_after_logout_message' ) ) );
+                    $message_content      = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_popup_text', OptionHelper::get( '__ina_logout_message' ) ) );
+                    $after_logout_content = wpautop( icl_t( 'inactive-logout', 'inactive_logout_dynamic_popup_text', OptionHelper::get( '__ina_after_logout_message' ) ) );
+                } else {
+                    $message_content      = wpautop( OptionHelper::get( '__ina_logout_message' ) );
+                    $after_logout_content = wpautop( OptionHelper::get( '__ina_after_logout_message' ) );
+                }
+            }
 
-				$data['settings']['redirect'] = Helpers::getLogoutRedirectPage( $this->settings );
-				if ( $this->settings->debugger ) {
-					$date_format                                       = get_option( 'date_format' );
-					$time_format                                       = get_option( 'time_format' );
-					$data['settings']['debug_js']                      = true;
-					$data['settings']['debug_msg']['logout']           = ! empty( $ina_popup_modal['bottom_countdown_logout_text'] ) ? $ina_popup_modal['bottom_countdown_logout_text'] : __( 'You will be logged out in', 'inactive-logout' );
-					$data['settings']['debug_msg']['last_active']      = ! empty( $ina_popup_modal['bottom_countdown_last_active_text'] ) ? $ina_popup_modal['bottom_countdown_last_active_text'] : __( 'You were last active on', 'inactive-logout' );
-					$data['settings']['debug_msg']['active']           = __( 'Tracking activity!', 'inactive-logout' );
-					$data['settings']['debug_msg']['date_time_format'] = $date_format . ' ' . $time_format;
-				}
+            if ( ! $disable_feature ) {
+                $ina_popup_modal = OptionHelper::get( '__ina_logout_popup_localizations' );
+                $data            = [
+                        'ajaxurl'  => admin_url( 'admin-ajax.php' ),
+                        'modal'    => apply_filters( 'ina_popup_modal_text', [
+                                'ok'                           => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['text_ok'] ) ? $ina_popup_modal['text_ok'] : __( 'Ok', 'inactive-logout' ),
+                                'close'                        => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['text_close'] ) ? $ina_popup_modal['text_close'] : __( 'Close without Reloading', 'inactive-logout' ),
+                                'login_wait'                   => __( 'Logging in. Please wait', 'inactive-logout' ),
+                                'continue'                     => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['continue_browsing_text'] ) ? $ina_popup_modal['continue_browsing_text'] : __( 'Continue Browsing', 'inactive-logout' ),
+                                'wakeup_continue'              => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['wakeup_cta'] ) ? $ina_popup_modal['wakeup_cta'] : __( 'Ok', 'inactive-logout' ),
+                                'headerText'                   => ! empty( $ina_popup_modal ) && ! empty( $ina_popup_modal['popup_heading_text'] ) ? $ina_popup_modal['popup_heading_text'] : __( 'Session Timeout', 'inactive-logout' ),
+                                'message'                      => $message_content,
+                                'logout_message'               => ! empty( $after_logout_content ) ? $after_logout_content : apply_filters( 'ina__logout_message', '<p>' . esc_html__( 'You have been logged out because of inactivity.', 'inactive-logout' ) . '</p>' ),
+                                'disableCloseWithoutReloadBtn' => ! empty( OptionHelper::get( '__ina_disable_close_without_reload' ) ) ? OptionHelper::get( '__ina_disable_close_without_reload' ) : ''
+                        ] ),
+                        'settings' => [
+                                'timeout'                    => ! empty( $ina_logout_time ) ? absint( $ina_logout_time ) : 15 * 60,
+                                'disable_countdown'          => ! empty( $this->settings->disable_prompt_timer ),
+                                'warn_message_enabled'       => ! empty( $this->settings->warn_only_enable ),
+                                'countdown_timeout'          => ! empty( $this->settings->prompt_countdown_timer ) ? absint( $this->settings->prompt_countdown_timer ) : 10,
+                                'disable_automatic_redirect' => ! empty( $this->settings->enabled_redirect ) && ! empty( $this->settings->automatic_redirect ),
+                                'iframe_activity'            => ! empty( $this->settings->iframe_activity )
+                        ],
+                        'security' => wp_create_nonce( '_inaajax' ),
+                ];
 
-				$data['settings'] = apply_filters( 'ina_logout_settings', $data['settings'] );
+                $data['settings']['redirect'] = RedirectHelper::getLogoutRedirectPage( $this->settings );
+                if ( $this->settings->debugger ) {
+                    $date_format                                       = get_option( 'date_format' );
+                    $time_format                                       = get_option( 'time_format' );
+                    $data['settings']['debug_js']                      = true;
+                    $data['settings']['debug_msg']['logout']           = ! empty( $ina_popup_modal['bottom_countdown_logout_text'] ) ? $ina_popup_modal['bottom_countdown_logout_text'] : __( 'You will be logged out in', 'inactive-logout' );
+                    $data['settings']['debug_msg']['last_active']      = ! empty( $ina_popup_modal['bottom_countdown_last_active_text'] ) ? $ina_popup_modal['bottom_countdown_last_active_text'] : __( 'You were last active on', 'inactive-logout' );
+                    $data['settings']['debug_msg']['active']           = __( 'Tracking activity!', 'inactive-logout' );
+                    $data['settings']['debug_msg']['date_time_format'] = $date_format . ' ' . $time_format;
+                }
 
-				$dependencies = require_once INACTIVE_LOGOUT_DIR_PATH . 'build/index.asset.php';
-				$dependencies = ! empty( $dependencies ) && ! empty( $dependencies['dependencies'] ) ? $dependencies['dependencies'] : [];
+                $data['settings'] = apply_filters( 'ina_logout_settings', $data['settings'] );
 
-				wp_enqueue_style( 'inactive-logout', INACTIVE_LOGOUT_BUILD_URI . '/index.css', false, INACTIVE_LOGOUT_VERSION );
-				wp_enqueue_script( 'inactive-logout', INACTIVE_LOGOUT_BUILD_URI . '/index.js', $dependencies, INACTIVE_LOGOUT_VERSION, true );
-				wp_localize_script( 'inactive-logout', 'inactiveLogout', $data );
-			}
-		}
-	}
+                $dependencies = require_once INACTIVE_LOGOUT_DIR_PATH . 'build/index.asset.php';
+                $dependencies = ! empty( $dependencies ) && ! empty( $dependencies['dependencies'] ) ? $dependencies['dependencies'] : [];
 
-	/**
-	 * Show configure link in main plugins page.
-	 *
-	 * @param $actions
-	 * @param $plugin_file
-	 *
-	 * @return array
-	 * @author Deepen
-	 *
-	 * @since 2.0.0
-	 */
-	function action_link( $actions, $plugin_file ) {
-		static $plugin;
+                wp_enqueue_style( 'inactive-logout', INACTIVE_LOGOUT_BUILD_URI . '/index.css', false, INACTIVE_LOGOUT_VERSION );
+                wp_enqueue_script( 'inactive-logout', INACTIVE_LOGOUT_BUILD_URI . '/index.js', $dependencies, INACTIVE_LOGOUT_VERSION, true );
+                wp_localize_script( 'inactive-logout', 'inactiveLogout', $data );
+            }
+        }
+    }
 
-		if ( ! isset( $plugin ) ) {
-			$plugin = INACTIVE_LOGOUT_ABS_NAME;
-		}
+    /**
+     * Show configure link in main plugins page.
+     *
+     * @param $actions
+     * @param $plugin_file
+     *
+     * @return array
+     * @author Deepen
+     *
+     * @since 2.0.0
+     */
+    function action_link( $actions, $plugin_file ) {
+        static $plugin;
 
-		if ( $plugin == $plugin_file ) {
-			$settings = array( 'settings' => '<a href="options-general.php?page=inactive-logout">' . __( 'Settings', 'inactive-logout' ) . '</a>' );
+        if ( ! isset( $plugin ) ) {
+            $plugin = INACTIVE_LOGOUT_ABS_NAME;
+        }
 
-			$actions = array_merge( $settings, $actions );
-		}
+        if ( $plugin == $plugin_file ) {
+            $settings = array( 'settings' => '<a href="options-general.php?page=inactive-logout">' . __( 'Settings', 'inactive-logout' ) . '</a>' );
 
-		return $actions;
-	}
+            $actions = array_merge( $settings, $actions );
+        }
 
-	/**
-	 * Set Default WordPress authencation Cookie Time
-	 *
-	 * @param $expiration
-	 * @param $user_id
-	 * @param $remember
-	 *
-	 * @return int
-	 * @author Deepen
-	 *
-	 * @since 2.0.0
-	 */
-	public function auth_expiration( $expiration, $user_id, $remember ) {
-		if ( ! $remember ) {
-			$expiration = apply_filters( 'ina_change_login_exp_time', 86400 ); //1 day
-		}
+        return $actions;
+    }
 
-		return $expiration;
-	}
+    /**
+     * Set the authentication cookie lifetime from the saved session settings.
+     *
+     * A configured value of zero leaves the WordPress default in place.
+     *
+     * @param int $expiration Default cookie expiration in seconds.
+     * @param int $user_id User ID.
+     * @param bool $remember Whether Remember Me was checked.
+     *
+     * @return int
+     */
+    public function auth_expiration( $expiration, $user_id, $remember ) {
+        $session_length = $remember ? SessionHelper::getRememberLength() : SessionHelper::getLoginLength();
+        if ( 0 < $session_length ) {
+            $expiration = $session_length;
+        }
 
-	/**
-	 * Saving options for multisite.
-	 */
-	protected function _activate_multisite() {
-		$logout_time = get_option( '__ina_logout_time' );
-		if ( empty( $logout_time ) ) {
-			$time = 15 * 60; // 15 Minutes
-			update_option( '__ina_logout_time', $time );
-		}
+        return absint( $expiration );
+    }
 
-		$logout_message = get_option( '__ina_logout_message' );
-		if ( empty( $logout_message ) ) {
-			update_option( '__ina_logout_message', '<p>You are being timed-out out due to inactivity. Please choose to stay signed in or to logoff.</p><p>Otherwise, you will be logged off automatically.</p>' );
-		}
+    /**
+     * Saving options for multisite.
+     */
+    protected function _activate_multisite() {
+        $logout_time = get_option( '__ina_logout_time' );
+        if ( empty( $logout_time ) ) {
+            $time = 15 * 60; // 15 Minutes
+            update_option( '__ina_logout_time', $time );
+        }
 
-		$warn_message = get_option( '__ina_warn_message' );
-		if ( empty( $warn_message ) ) {
-			update_option( '__ina_warn_message', '<h3>Wakeup!</h3><p>You have been inactive for {wakup_timout}. Press continue to continue browsing.</p>' );
-		}
+        $logout_message = get_option( '__ina_logout_message' );
+        if ( empty( $logout_message ) ) {
+            update_option( '__ina_logout_message', '<p>You are being timed-out out due to inactivity. Please choose to stay signed in or to logoff.</p><p>Otherwise, you will be logged off automatically.</p>' );
+        }
 
-		$after_logout_message = get_option( '__ina_after_logout_message' );
-		if ( empty( $after_logout_message ) ) {
-			update_option( '__ina_after_logout_message', '<p>You have been logged out because of inactivity.</p>' );
-		}
-	}
+        $warn_message = get_option( '__ina_warn_message' );
+        if ( empty( $warn_message ) ) {
+            update_option( '__ina_warn_message', '<h3>Wakeup!</h3><p>You have been inactive for {wakup_timout}. Press continue to continue browsing.</p>' );
+        }
 
-	/**
-	 * Managing things when plugin is deactivated.
-	 */
-	public static function deactivate() {
+        $after_logout_message = get_option( '__ina_after_logout_message' );
+        if ( empty( $after_logout_message ) ) {
+            update_option( '__ina_after_logout_message', '<p>You have been logged out because of inactivity.</p>' );
+        }
+    }
 
-	}
+    /**
+     * Managing things when plugin is deactivated.
+     */
+    public static function deactivate() {
 
-	/**
-	 * Plugin activation callback.
-	 *
-	 * @see register_deactivation_hook()
-	 */
-	public static function activate() {
-		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
-			global $wpdb;
-			$old_blog = $wpdb->blogid;
+    }
 
-			// Get all blog ids.
-			$blogids = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" ); // WPCS: db call ok, cache ok.
-			foreach ( $blogids as $blog_id ) {
-				switch_to_blog( $blog_id );
-				self::instance()->_activate_multisite();
-			}
-			switch_to_blog( $old_blog );
+    /**
+     * Plugin activation callback.
+     *
+     * @see register_deactivation_hook()
+     */
+    public static function activate() {
+        if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+            global $wpdb;
+            $old_blog = $wpdb->blogid;
 
-			return;
-		} else {
-			self::instance()->_activate_multisite();
-		}
-	}
+            // Get all blog ids.
+            $blogids = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" ); // WPCS: db call ok, cache ok.
+            foreach ( $blogids as $blog_id ) {
+                switch_to_blog( $blog_id );
+                self::instance()->_activate_multisite();
+            }
+            switch_to_blog( $old_blog );
 
-	private static $_instance = null;
+            return;
+        } else {
+            self::instance()->_activate_multisite();
+        }
+    }
 
-	public static function instance() {
-		if ( is_null( self::$_instance ) ) {
-			self::$_instance = new self();
-		}
+    private static $_instance = null;
 
-		return self::$_instance;
-	}
+    public static function instance() {
+        if ( is_null( self::$_instance ) ) {
+            self::$_instance = new self();
+        }
+
+        return self::$_instance;
+    }
 }
 
 Base::instance();

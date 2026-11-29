@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'codemanas/inactive-logout',
-        'pretty_version' => '3.6.4',
-        'version' => '3.6.4.0',
-        'reference' => 'a2589382903f427755c68d57bc5d8de6aeb82f86',
+        'pretty_version' => '3.7.0',
+        'version' => '3.7.0.0',
+        'reference' => 'c4574b3340a9c3a2cbec0b9c1aeaaccd92c21bc4',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'codemanas/inactive-logout' => array(
-            'pretty_version' => '3.6.4',
-            'version' => '3.6.4.0',
-            'reference' => 'a2589382903f427755c68d57bc5d8de6aeb82f86',
+            'pretty_version' => '3.7.0',
+            'version' => '3.7.0.0',
+            'reference' => 'c4574b3340a9c3a2cbec0b9c1aeaaccd92c21bc4',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

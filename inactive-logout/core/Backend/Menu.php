@@ -3,6 +3,7 @@
 namespace Codemanas\InactiveLogout\Backend;
 
 use Codemanas\InactiveLogout\Controllers\Admin\TabController;
+use Codemanas\InactiveLogout\Helpers\CompatibilityHelper;
 
 class Menu {
 	private static ?Menu $_instance = null;
@@ -68,8 +69,19 @@ class Menu {
 		$tab        = TabController::getInstance();
 		$active_tab = $tab->getActiveTab();
 
-		do_action( 'ina_before_settings_wrapper' );
-		require_once INACTIVE_LOGOUT_VIEWS . '/tpl-inactive-logout-settings.php';
+
+
+		echo '<div class="ina-settings-main">';
+		echo '<div class="ina-settings-wrapper">';
+		require_once INACTIVE_LOGOUT_VIEWS . '/settings/sidebar.php';
+
+		if ( ! CompatibilityHelper::hasIncompatibleProVersion() ) {
+			do_action( 'ina_before_settings_wrapper' );
+		}
+
+		require INACTIVE_LOGOUT_VIEWS . '/settings/save-toast.php';
+
 		$tab->handleTabRouter();
+		echo '</div></div>';
 	}
 }

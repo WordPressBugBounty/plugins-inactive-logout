@@ -2,7 +2,32 @@
 
 namespace Codemanas\InactiveLogout;
 
+use Codemanas\InactiveLogout\Helpers\ActivityHelper;
+
 class Users {
+
+	public function __construct() {
+		add_action( 'wp', [ $this, 'touchCurrentUser' ], 0 );
+		add_action( 'admin_init', [ $this, 'touchCurrentUser' ], 0 );
+	}
+
+	/**
+	 * Refresh activity for the current authenticated request.
+	 *
+	 * @return void
+	 */
+	public function touchCurrentUser(): void {
+		if ( ! is_user_logged_in() ) {
+			return;
+		}
+
+		$token = wp_get_session_token();
+		if ( empty( $token ) ) {
+			return;
+		}
+
+		ActivityHelper::touch( get_current_user_id(), $token );
+	}
 
 	/**
 	 * Logout the actual session from here
@@ -12,22 +37,24 @@ class Users {
 	 */
 	public function logoutSession() {
 		check_ajax_referer( '_inaajax', 'security' );
+		$logged_out = false;
+
 		if ( is_user_logged_in() ) {
 			$this->setToastMessage();
 			wp_logout();
+			$logged_out = true;
 		}
 
 		wp_send_json( array(
-			'isLoggedIn' => is_user_logged_in()
+			'isLoggedIn' => is_user_logged_in(),
+			'loggedOut'  => $logged_out,
 		) );
 
 		wp_die();
 	}
 
 	private function setToastMessage() {
-		if ( ! empty( Helpers::getSettings( 'show_toast_notification' ) ) ) {
-			setcookie( 'ina_redirection_logged_out', true, time() + 120, "/" );
-		}
+		Toast::instance()->setFlag();
 	}
 
 	private static ?Users $_instance = null;

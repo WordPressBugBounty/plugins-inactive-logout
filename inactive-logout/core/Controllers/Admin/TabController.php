@@ -2,39 +2,89 @@
 
 namespace Codemanas\InactiveLogout\Controllers\Admin;
 
-use Codemanas\InactiveLogout\Helpers;
+use Codemanas\InactiveLogout\Helpers\CompatibilityHelper;
 
 class TabController {
 
-	protected array $tabTemplates = [];
+	protected TabRegistry $tabs;
 
 	protected function __construct() {
-		$this->tabTemplates = [
-			'ina-basic'      => 'tpl-inactive-logout-basic.php',
-			'ina-support'    => 'tpl-inactive-logout-support.php',
-			'ina-advanced'   => 'tpl-inactive-logout-advanced.php',
-			'ina-user-based' => 'tpl-inactive-logout-user-based.php'
-		];
+		$this->tabs = TabRegistry::getInstance();
 	}
 
-	public function getActiveTab() {
-		$tab = filter_input( INPUT_GET, 'tab' );
+	/**
+	 * Get the raw tab slug from the request.
+	 *
+	 * @return string
+	 */
+	public function getRequestedTab(): string {
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 
-		return $tab ?? 'ina-basic';
+		return $tab;
+	}
+
+	/**
+	 * Get the canonical active tab slug.
+	 *
+	 * @return string
+	 */
+	public function getActiveTab(): string {
+		$requested = $this->getRequestedTab();
+
+		// Pro tabs are rendered by the addon through the settings hooks, so
+		// preserve their slug instead of resolving to a free default tab.
+		if ( CompatibilityHelper::isCompatibleProActive() && $this->tabs->isProTab( $requested ) ) {
+			return $requested;
+		}
+
+		return $this->tabs->resolve( $requested );
+	}
+
+	/**
+	 * Get the active section inside the shared general settings form.
+	 *
+	 * @return string
+	 */
+	public function getActiveSection(): string {
+		$tab = $this->getActiveTab();
+
+		if ( $this->tabs->has( $tab ) && $this->tabs->isGeneralSection( $tab ) ) {
+			return $tab;
+		}
+
+		return $this->tabs->getDefaultTab();
 	}
 
 	public function handleTabRouter() {
 		$tab = $this->getActiveTab();
 
-		if ( array_key_exists( $tab, $this->tabTemplates ) ) {
-			if ( Helpers::is_pro_version_active() && $tab == "ina-user-based" ) {
-				require_once INLOGOUT_ADDON_PLUGIN_VIEWS . $this->tabTemplates[ $tab ];
+		if ( $this->tabs->has( $tab ) ) {
+			$template = $this->tabs->getTemplate( $tab );
+			$active_tab = $tab;
+
+			if ( CompatibilityHelper::isCompatibleProActive() && 'ina-user-based' === $tab ) {
+				require_once INLOGOUT_ADDON_PLUGIN_VIEWS . $template;
 			} else {
-				require_once INACTIVE_LOGOUT_VIEWS . '/tabs/' . $this->tabTemplates[ $tab ];
+				require_once INACTIVE_LOGOUT_VIEWS . '/' . $template;
 			}
 		}
 
-		do_action( 'ina_after_settings_wrapper', $tab );
+		// Old Pro templates do not understand the current view contract, so
+		// keep their callbacks out of the settings screen until Pro is updated.
+		if ( CompatibilityHelper::hasIncompatibleProVersion() ) {
+			return;
+		}
+
+		/**
+		 * Fires after the settings tab template is rendered.
+		 *
+		 * The first argument keeps the legacy `ina-basic` value for tabs that
+		 * belong to the shared general settings form. The second argument is
+		 * the canonical tab slug.
+		 */
+		$legacy_tab = $this->tabs->has( $tab ) ? $this->tabs->getLegacyTab( $tab ) : $tab;
+
+		do_action( 'ina_after_settings_wrapper', $legacy_tab, $tab );
 	}
 
 	private static ?TabController $_instance = null;

@@ -1,89 +1,103 @@
 === Inactive Logout ===
 Contributors: j__3rk
-Tags: security, idle logout, logout, user redirection, concurrent login limit
+Tags: security, idle logout, logout, user redirection, login limit
 Donate link: https://www.paypal.com/donate?hosted_button_id=2UCQKR868M9WE
-Requires at least: 6.2
-Tested up to: 7.1
-Stable tag: 3.6.4
+Requires at least: 6.6
+Tested up to: 7.2
+Stable tag: 3.7.0
 License: GPLv2 or later
 Requires PHP: 7.4
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Automatically logout idle user sessions, with logout redirections and concurrent limit logins all in one place.
+Automatically log out idle users, set session lengths, control redirects, and limit how many logins are allowed at the same time.
 
 == Description ==
 
-Protect your WordPress users’ sessions from prying eyes and snoopers!
+**Inactive Logout helps protect WordPress accounts from unauthorized access, account sharing, and abandoned sessions.** After activation, idle logout is enabled with a default 15-minute timeout, which you can change under Settings → Inactive Logout.
 
-The Inactive Logout plugin automatically terminates idle user sessions, safeguarding your site if users leave their sessions unattended.
+The plugin tracks activity for logged-in users on both the backend and frontend. You can show a countdown warning, log users out immediately, or use Show Popup Message Only to display a Wake-Up reminder without ending the session. When that mode is enabled, the popup can also be shown to logged-out visitors by choosing To all Users for Show Popup Behaviour.
 
-A simple plugin which is easy to configure and use. After installing and activating it, just set the idle timeout from the plugin settings. From then on, any unattended idle WordPress sessions will be automatically terminated. You can also display a custom message to users, warning them that their session is about to end.
+It runs for logged-in users in wp-admin and on the front end. Wake-up messages can also be shown to visitors who are not logged in when **Popup Behaviour** is set to all users.
 
-**Try it out ==> [Demo](https://tastewp.org/plugins/inactive-logout/ "Demo Link")**
+**Try it out:** [Demo](https://tastewp.org/plugins/inactive-logout/ "Demo Link")
 
-**FEATURES:**.
+= Why Inactive Logout =
 
-* Change idle timeout time.
-* Count down of 10 seconds before actual logout. You can remove this feature if you dont want it.
-* Add only **Wake Up!** message where user will not logout but instead a wakeup message will be shown upon inactive.
-* Custom Popup Message.
-* Show idle message for non authenticated users or redirect them.
-* Concurrent user logouts.
-* Toast notification on Logout.
-* Redirect to a Different Page instead of Popup box. Create a page such as timeout page and add your content there by creating a blank template or style it as you wish according to your theme.
-* Multiple User Role Configurations for individual timeout and session logout redirects.
-* Logout to custom page or existing page.
-* Clean UI
-* WooCommerce Supported.
-* Multisite Support: Override all sites with one setting.
+* **Prevent Unauthorized Access:** Automatically close abandoned sessions on office, library, clinic, or shared computers.
+* **Stop Account Sharing:** Limit concurrent logins so paid members or team accounts can't share credentials across multiple devices.
+* **Meet Security & Compliance Standards:** Enforce session and login policies that can help support GDPR, financial, or enterprise security workflows. Your overall compliance still depends on your full site configuration and processes.
+* **Keep Users Informed, Not Frustrated:** Warn users with a clean countdown before logging them out—or use a non-destructive "Wake Up" prompt to keep them engaged.
 
-**EXTEND OTHER FEATURES:**
+= Features =
 
-Few of the key features to **[Inactive Logout Pro](https://inactive-logout.com/pricing/ "Inactive Logout Pro")**:
+**Idle logout & Warnings**
 
-* Auto browser close logout after defined duration.
-* Fully functional multi-tab support.
-* User Based Logout
-* Track Visitors based on **(Login time, logout time, browser, online status, session duration, role, os, IP)**
-* Force Logout All Users
-* Logout Specific User(s)
-* Bulk Logout Users
-* Concurrent Login Limits.
-* Last Login Activity
-* Override Multiple Login priority
-* User Lock whenever certain limit login has been reached.
-* Track user login sessions.
-* Logout redirects.
-* Login redirects.
-* Email notification and email template overrides for Locked concurrent session.
-* Disable inactive logout for specified pages according to your need. Check this **[Documentation](https://gist.github.com/techies23/6d2852eedd6ae56c486056e021e4ee48 "documentation")** for additional post type support.
-* Disable native wordpress login popup after logout
-* Modal Customizer
+* **Flexible Timers:** Set idle timeouts anywhere from 1 minute to 24 hours (1,440 minutes).
+* **Graceful Countdowns:** Display a modal countdown or subtle bottom-bar timer before ending a session—or log users out immediately.
+* **Wake-Up Mode:** Show a gentle reminder popup to idle users (or even logged-out visitors) without forcing a logout.
+* **Full Message Control:** Customize warning titles, idle alerts, button text, and post-logout notifications to match your brand voice.
+* **Multisite Ready:** Enforce global timeout policies across an entire WordPress Multisite network from one screen.
 
-**See the [Inactive Logout](https://inactive-logout.com/ "Inactive Logout") homepage for further information.
+**Limit Login & Session Control**
 
-**Please consider giving a [5 star thumbs up](https://wordpress.org/support/plugin/inactive-logout/reviews/#new-post "5 star thumbs up") if you found this useful.**
+* **Prevent Account Sharing:** Cap the number of active sessions per user. When the limit is reached, choose to **Logout Oldest**, **Logout All**, or **Block New** logins.
+* **Role-Based Rules:** Apply custom timeouts, logout redirects, idle-logout exclusions, and login-limit enforcement by user role. Per-role and per-user login limit numbers are available in Pro.Ω
+* **Custom Session Lengths:** Override WordPress defaults with separate expiration rules for standard logins and "Remember Me" sessions.
+
+**Logout experience**
+
+* **Custom Redirects:** Send logged-out users to a custom login page, security notice, or external URL automatically—or after they click OK.
+* **Optional Logout Toasts:** Enable a short notification after automatic or manual logout, with separate messages for idle and manual reasons. Toast notifications are off by default.
+
+**For developers**
+
+* Translation-ready, with several translations included.
+* Hooks for extending redirect and concurrent-login behavior.
+
+= Upgrade to Inactive Logout Pro =
+
+Need granular user tracking, stricter security locks, or multi-tab precision? **Inactive Logout Pro** gives growing businesses and membership sites complete session visibility and control:
+
+* **Stop Multi-Tab & Browser-Close Leaks:** Automatically terminate sessions the moment a user closes their browser, with full synchronization across multiple open tabs.
+* **Complete User Activity & Audit Logs:** Track login/logout timestamps, session duration, IP address, browser, OS, user role, and real-time online status.
+* **Instant Force Logout:** Immediately kick out a single user, bulk-select accounts, or log out everyone on your site with one click.
+* **Per-User Overrides & Account Locks:** Set custom rules for individual VIP users, automatically lock accounts that hit login limits, and trigger instant email alerts.
+* **Visual Modal Customizer:** Style your timeout popups to match your site design—and remove WordPress's clunky default logout confirmation screen.
+
+= Pro Version Features =
+
+Inactive Logout Pro is the paid add-on for Inactive Logout. It Adds:
+
+* **Session Sync Across Tabs & Browsers:** When an idle user is logged out, their other WordPress sessions are ended too. Open tabs in other browsers are redirected on their next session check, and admin-forced logouts are announced to the user's open tabs.
+* **Browser Close Logout:** Log users out shortly after they close their browser or tab, with a configurable grace timer of up to 10 minutes.
+* **Complete User Activity History:** Track login and logout time, active session duration, IP address, browser, operating system, role, and online status. Filter, export, and print session history from the admin dashboard.
+* **Mini Track Sessions Panel:** Review recent users, roles, active sessions, last login, IP address, and online status directly from the settings screen, with filters and a link to the full history report.
+* **Instant Force Logout:** Log out a single user, selected users, or all users from the Users screen. Pro also adds a "Recent User Logins" dashboard widget.
+* **Per-User Overrides & Role/User Login Limits:** Configure custom timeout, redirect, and login-limit rules for individual users. User-based settings take precedence over role-based settings, and a frontend shortcode lets allowed users control their own timeout.
+* **Account Locks & Email Alerts:** Lock accounts that reach the login limit, notify admins and users by email, customize the blocked/unlocked messages, and give legitimate users a self-service unlock form.
+* **Visual Modal Customizer:** Style the timeout and wake-up popups to match your site design, and hide WordPress's native session-expiration popup when needed.
+* **Scheduled & Targeted Logouts:** Run a daily logout by time, excluded days, and roles. Disable idle logout for mobile users, selected pages, or selected post types.
+* **Admin Controls & Maintenance:** Import/export settings, enable diagnostic logs, set automatic history retention, and delete the Pro history table on deactivation if needed.
+* **WP-CLI Support:** Log out a specific user or all users, and trigger inactive-session cleanup from the command line.
+
+[Explore Inactive Logout Pro](https://inactive-logout.com/ "Inactive Logout")
+
+**Enjoying Inactive Logout?**
+
+If this plugin helps keep your site safe, please consider leaving a [5-star review](https://wordpress.org/support/plugin/inactive-logout/reviews/#new-post "5 star thumbs up")—it helps other WordPress site owners discover the plugin!
 
 == Installation ==
 
-1. Upload Inactive logout or download inactive logout
-2. Activate the inactive logout from the plugins menu in WordPress
-3. Goto "Inactive Logout" settings menu inside settings menu to configure.
+1. Install the plugin from Plugins → Add New in WordPress, or upload the plugin ZIP and activate it.
+2. Go to Settings → Inactive Logout. On multisite, use Network Admin → Settings → Inactive Logout to override settings for all sites.
+3. Review the defaults. Idle logout starts at 15 minutes. Configure idle timeout, session lengths, login limits, redirects, and role-based rules as needed.
+4. Save changes. If Inactive Logout Pro is installed, update it to 2.15.0 or newer.
 
 == Frequently Asked Questions ==
 
-= Auto logut when browser close version ( in beta ) =
+= Auto logut when browser close version =
 
 This feature has been moved to PRO version of the plugin.
-
-= Mailpoet page not loading in wp-admin mailpoet pages after inactive logout install =
-
-Filter "ina_logout_mailpoet_conflict_fix" incase conflict happens because of inactive logout scripts on mailpoet page use this filter to disable and avoid conflict. Add filter to your functions.php file and return false.
-
-**Tested on:**
-**From file:** plugins/mailpoet/lib/Util/ConflictResolver.php version 3.46.1
-**Function:** scope public resolveStylesConflict()
-**Line: 83**
 
 = Plugin Conflicts =
 
@@ -102,6 +116,23 @@ Slim Stat Analytics: Users using "Slimstat Analytics" plugin version upto 4.6.2 
 4. Multi User Role Screen
 
 == Changelog ==
+
+= 3.7.0 - November 27th, 2026 =
+* Added: Optional iframe activity tracking so embedded videos and other framed content keep the session active.
+* Added: Session Length settings to control login and Remember Me session durations from the Idle Logout page.
+* Changed: Internal helpers split into focused classes; the legacy Helpers facade remains for addon compatibility.
+* Removed: The ina_change_login_exp_time filter; session length is now controlled from the settings page.
+* Added: Change UI navigation to Vertical.
+* Fixed: Toast Logout Notification Issue.
+* Added: Login Limits now owns concurrent login modes: Logout Oldest, Logout All, and Block New.
+* Added: Concurrent User Limit renamed to Login Limit.
+* Changed: Enforcement now honors the global toggle and the per-role Limit Logins setting for every login attempt.
+* Changed: Role-based settings now use a responsive card grid instead of tables.
+* Added: Last Active user column and the shared __ina_last_active_session timestamp.
+* Changed: Last Active now displays relative times such as "10 secs ago", "1 minute ago", and "2 hours ago".
+
+= 3.6.5 - October 1st, 2026 =
+* Added guard clause for Modal Element wrapper.
 
 = 3.6.4 - October 1st, 2026 =
 * Added Guards suggested by @hfigarella
@@ -554,6 +585,8 @@ Added: ina_popup_modal_text filter to change the popup modal texts.
 
 == Upgrade Notice ==
 
+= 3.7.0 =
+Session Length settings replace the removed ina_change_login_exp_time filter.
 = 1.7.7 =
 Upgrade to get latest stable version.
 = 1.7.2 =

@@ -2,13 +2,21 @@
 
 namespace Codemanas\InactiveLogout\Backend;
 
-use Codemanas\InactiveLogout\Helpers;
-use Codemanas\InactiveLogout\Modal;
+use Codemanas\InactiveLogout\Helpers\OptionHelper;
+use Codemanas\InactiveLogout\Toast;
 
 class Common {
 
 	public function dismissNotices() {
-		Helpers::update_option( 'ina_dismiss_like_notice', true );
+		check_ajax_referer( '_ina_security_nonce', 'security' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Unauthorized.', 'inactive-logout' ), 403 );
+		}
+
+		OptionHelper::update( 'ina_dismiss_like_notice', true );
+
+		wp_send_json_success();
 	}
 
 	private function getPostTypeQuery() {
@@ -25,14 +33,17 @@ class Common {
 	}
 
 	public function triggerDemoToast() {
-		$message = Helpers::getSettings( 'after_redirection_toast_message' );
-		$message = ! empty( $message ) ? $message : 'You have been automatically logged out due to inactivity';
-		$modal   = Modal::instance();
-		$content = $modal->getToastStyle();
-		$content .= $modal->getToastHTML( $message );
-		wp_send_json( $content );
+		check_ajax_referer( '_ina_security_nonce', 'security' );
 
-		wp_die();
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Unauthorized.', 'inactive-logout' ), 403 );
+		}
+
+		$toast = Toast::instance();
+
+		wp_send_json_success( [
+			'html' => $toast->getMarkup(),
+		] );
 	}
 
 	public function filterPostPagesUrl() {

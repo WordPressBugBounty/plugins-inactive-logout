@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Inactive Logout\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2020-02-26 08:15+0000\n"
-"PO-Revision-Date: 2025-02-05 12:23+0000\n"
+"PO-Revision-Date: 2026-11-29 05:42+0000\n"
 "Last-Translator: Deepen Bajracharya\n"
 "Language-Team: French (France)\n"
 "Language: fr_FR\n"
@@ -23,7 +23,8 @@ msgstr ""
 "X-Poedit-SearchPath-0: ..\n"
 "X-Loco-Version: 2.6.11; wp-6.6.1"
 
-#: views/tabs/tpl-inactive-logout-basic.php:50
+#. 1: Opening link tag, 2: Closing link tag.
+#: views/settings/tabs/general/sections/idle.php:53
 #, php-format
 msgid ""
 " If these timeouts are not working for you then, %1$sread this post%2$s."
@@ -31,45 +32,122 @@ msgstr ""
 "Si ces délais d'attente ne fonctionnent pas pour vous, %1$sconsultez cet "
 "article%2$s."
 
-#: views/tabs/tpl-inactive-logout-support.php:19
+#. 1: opening link tag, 2: closing link tag, 3: opening strong tag, 4: closing strong tag
+#: views/settings/tabs/support/body.php:43
 #, php-format
 msgid ""
-"%1$sTrack Visitors%2$s based on %3$s(Login time, logout time, browser, "
-"online status, session duration, role, os, IP)%4$s"
+"%1$sVisitor & Session Tracking%2$s %3$s(login/logout time, browser, online "
+"status, session duration, role, OS, IP)%4$s"
 msgstr ""
-"%1$straquer les visiteurs%2$s en fonction de %3$s(heure de connexion, heure "
-"de déconnexion, navigateur, statut en ligne, durée de session, rôle, OS, IP)"
-"%4$s"
 
-#: views/tabs/tpl-inactive-logout-basic.php:232
+#. %d: Number of days since the last activity.
+#: core/Helpers/ActivityHelper.php:128
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of hours since the last activity.
+#: core/Helpers/ActivityHelper.php:119
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of minutes since the last activity.
+#: core/Helpers/ActivityHelper.php:110
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of months since the last activity.
+#: core/Helpers/ActivityHelper.php:146
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of seconds since the last activity.
+#: core/Helpers/ActivityHelper.php:101
+msgid "%d sec ago"
+msgid_plural "%d secs ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of weeks since the last activity.
+#: core/Helpers/ActivityHelper.php:137
+msgid "%d week ago"
+msgid_plural "%d weeks ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of years since the last activity.
+#: core/Helpers/ActivityHelper.php:155
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/settings/tabs/track-sessions/body.php:78
+msgid "1 day ago"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:64
+msgid "1 hour ago"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:55
+msgid "2 mins ago"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:65
+#: views/settings/tabs/track-sessions/body.php:69
+msgid "45 mins ago"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:163
+msgid "Access & Limits"
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:86
+msgid "Active"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:90
+msgid "Active session duration, export, and print"
+msgstr ""
+
+#: core/Base.php:189 views/settings/tabs/role-based/body.php:125
+msgid "Add URL or search by page name…"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:54
+msgid "Administrator"
+msgstr ""
+
+#: views/settings/tabs/general/sections/localization.php:42
 msgid "After Logout Button Text"
 msgstr "Après le texte du bouton de déconnexion"
 
-#: views/tabs/tpl-inactive-logout-support.php:15
-#| msgid ""
-#| "Among many other features/enhancements, inactive logout pro comes with a "
-#| "additional features if you feel like you need it."
-msgid ""
-"Among many other features/enhancements, inactive logout pro comes with a "
-"additional features if you feel like you need it. "
+#: views/settings/tabs/track-sessions/body.php:34
+msgid "All Roles"
 msgstr ""
-"Parmi de nombreuses autres fonctionnalités/améliorations, Inactive Logout "
-"Pro offre des fonctionnalités supplémentaires si vous en ressentez le besoin."
 
-#: views/tabs/tpl-inactive-logout-support.php:35
-msgid "and more.."
-msgstr "et plus encore.."
+#: views/settings/tabs/track-sessions/body.php:28
+msgid "Any"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-advanced.php:127
+#: views/settings/tabs/role-based/body.php:200
 msgid ""
 "Are you sure you want to erase all advanced settings? This cannot be undone."
 msgstr ""
 "Êtes-vous sûr de vouloir effacer tous les paramètres avancés ? Ça ne peut "
 "pas être annulé."
 
-#: views/tabs/tpl-inactive-logout-support.php:17
-msgid "Auto browser close logout."
-msgstr "Déconnexion automatique à la fermeture du navigateur."
+#: views/settings/tabs/support/body.php:35
+msgid "Automatic logout when closing the browser tab"
+msgstr ""
 
 #. Description of the plugin
 msgid ""
@@ -80,19 +158,41 @@ msgstr ""
 "elles se trouvent sur le front-end ! Entièrement configurable et facile à "
 "utiliser."
 
-#: views/tabs/tpl-inactive-logout-basic.php:253
+#: views/settings/tabs/role-based/body.php:175
+msgid "Block"
+msgstr ""
+
+#: views/settings/tabs/general/sections/login-limits.php:48
+msgid "Block New"
+msgstr ""
+
+#: views/settings/tabs/general/sections/localization.php:63
 msgid "Bottom Bar Countdown Text"
 msgstr "Texte du compte à rebours de la barre inférieure"
 
-#: views/tabs/tpl-inactive-logout-basic.php:260
+#: views/settings/tabs/general/sections/localization.php:70
 msgid "Bottom Bar Last Active Text"
 msgstr "Texte de la dernière activité de la barre inférieure"
 
-#: views/tabs/tpl-inactive-logout-support.php:15
-msgid "Check out the pro version here"
-msgstr "Découvrez la version pro ici"
+#. %s: documentation link
+#: views/settings/tabs/support/body.php:118
+#, php-format
+msgid "Browse setup guides, hooks, and troubleshooting steps in our %s."
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:97
+#: views/settings/tabs/track-sessions/body.php:26
+msgid "Browser"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:46
+msgid "Browser / OS"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:88
+msgid "Browser, operating system, and IP address"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:104
 msgid ""
 "Check this box to immediately logout the user after the idle timeout minute "
 "without any timeout grace."
@@ -100,7 +200,7 @@ msgstr ""
 "Cochez cette case pour déconnecter immédiatement l'utilisateur après la "
 "minute d'inactivité sans aucune période de grâce."
 
-#: views/tabs/tpl-inactive-logout-basic.php:191
+#: views/settings/tabs/general/sections/redirect.php:63
 msgid ""
 "Check this option to disable automatic redirect after inactive popup; "
 "instead, the user will be redirected to a defined page upon clicking the "
@@ -110,11 +210,11 @@ msgstr ""
 "fenêtre contextuelle inactive ; au lieu de cela, l'utilisateur sera redirigé "
 "vers une page définie en cliquant sur le bouton « OK »."
 
-#: views/tabs/tpl-inactive-logout-basic.php:228
+#: views/settings/tabs/general/sections/localization.php:37
 msgid "Check this to hide this button"
 msgstr "Cochez ceci pour masquer ce bouton"
 
-#: views/tabs/tpl-inactive-logout-advanced.php:68
+#: views/settings/tabs/role-based/body.php:146
 msgid ""
 "Checking below will disable inactive logout functionality for selected user "
 "role."
@@ -122,7 +222,7 @@ msgstr ""
 "Cocher ci-dessous désactivera la fonctionnalité de déconnexion inactive pour "
 "le rôle d'utilisateur sélectionné."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:74
+#: views/settings/tabs/role-based/body.php:164
 msgid ""
 "Checking below will prevent the selected user role from logging in at "
 "multiple locations."
@@ -130,35 +230,54 @@ msgstr ""
 "Cocher ci-dessous empêchera le rôle d'utilisateur sélectionné de se "
 "connecter à plusieurs emplacements."
 
-#: views/tabs/tpl-inactive-logout-basic.php:224
+#: core/Base.php:177
+msgid "Clear"
+msgstr ""
+
+#: views/settings/tabs/general/sections/localization.php:31
 msgid "Close Modal Button Text"
 msgstr "Fermer le texte du bouton modal"
 
-#: core/Base.php:198 views/tabs/tpl-inactive-logout-basic.php:226
+#: core/Toast.php:211
+msgid "Close notification"
+msgstr ""
+
+#: core/Base.php:231 views/settings/tabs/general/sections/localization.php:33
 msgid "Close without Reloading"
 msgstr "Fermer sans recharger"
 
-#: views/tabs/tpl-inactive-logout-support.php:33
-msgid ""
-"Compatibility with OpenID Connect Generic Client WordPress plugin (Kinde "
-"supported)."
+#: views/settings/tabs/general/sections/login-limits.php:37
+msgid "Concurrent login mode"
 msgstr ""
-"Compatibilité avec le plugin WordPress OpenID Connect Generic Client (Kinde "
-"pris en charge)."
 
-#: views/tabs/tpl-inactive-logout-basic.php:197
-msgid "Concurrent Login Settings"
-msgstr "Paramètres de connexion simultanée"
+#: core/Controllers/Admin/TabRegistry.php:112
+msgid "Configure timeout, redirect, and login rules for each user role."
+msgstr ""
 
-#: core/Base.php:200 views/tabs/tpl-inactive-logout-basic.php:241
+#: core/Controllers/Admin/TabRegistry.php:131
+msgid "Configure timeout, redirect, and more by user."
+msgstr ""
+
+#: core/Base.php:233 views/settings/tabs/general/sections/localization.php:51
 msgid "Continue Browsing"
 msgstr "Continuer la navigation"
 
-#: views/tabs/tpl-inactive-logout-basic.php:239
+#: views/settings/tabs/general/sections/localization.php:49
 msgid "Continue Button Text"
 msgstr "Texte du bouton Continuer"
 
-#: views/tabs/tpl-inactive-logout-basic.php:90
+#: views/settings/tabs/support/body.php:126
+msgid "Contribute Translations"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:162
+msgid ""
+"Control how long users remain logged in to your WordPress site by "
+"configuring the default login session duration and the duration of the "
+"Remember Me option."
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:97
 msgid ""
 "Countdown before the actual logout to the user in a pop-up. If you set this "
 "to 0, the countdown will be set to 10 seconds."
@@ -166,143 +285,234 @@ msgstr ""
 "Compte à rebours avant la déconnexion réelle dans une fenêtre contextuelle. "
 "Si vous réglez cela sur 0, le compte à rebours sera réglé sur 10 secondes."
 
-#: views/tabs/tpl-inactive-logout-support.php:44
-#, php-format
-msgid ""
-"Create a ticket from %1$s %2$sSupport forum%3$s. Check %1$s %4$ssite%3$s for "
-"recent change logs and updates."
+#: views/settings/tabs/support/body.php:66
+msgid "Custom login and logout redirects per role or user"
 msgstr ""
-"Créez un ticket depuis %1$s %2$sforum de support%3$s. Consultez %1$s "
-"%4$ssite%3$s pour les journaux des modifications récentes et les mises à "
-"jour."
 
-#: views/tabs/tpl-inactive-logout-support.php:63
-msgid "Developer"
-msgstr "Développeur"
+#: views/settings/tabs/track-sessions/body.php:15
+msgid "Date Range"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-advanced.php:66
+#: views/settings/tabs/general/sections/idle.php:180
+msgid "Day(s)"
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:144
+#: views/settings/tabs/role-based/body.php:156
 msgid "Disable"
 msgstr "Désactiver"
 
-#: views/tabs/tpl-inactive-logout-support.php:28
-msgid "Disable inactive logout for specified pages according to your need."
+#: views/settings/tabs/support/body.php:69
+msgid "Disable inactive logout on specific pages or URLs"
 msgstr ""
-"Désactiver la déconnexion inactive pour les pages spécifiées selon vos "
-"besoins."
 
-#: views/tabs/tpl-inactive-logout-support.php:32
-#| msgid "Disable native WordPress login popup after logout."
-msgid "Disable native wordpress login popup after logout."
+#: views/settings/tabs/support/body.php:71
+#, fuzzy
+#| msgid "Disable native wordpress login popup after logout."
+msgid "Disable the native WordPress login popup after logout"
 msgstr ""
 "Désactiver la popup de connexion native de WordPress après la déconnexion."
 
-#: views/tabs/tpl-inactive-logout-basic.php:94
+#: views/settings/tabs/general/sections/idle.php:101
 msgid "Disable Timeout Countdown"
 msgstr "Désactiver le compte à rebours du délai"
 
-#: views/tabs/tpl-inactive-logout-support.php:49
+#: views/settings/save-toast.php:25
+msgid "Dismiss notification"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:25
+msgid "Display Logout Toast Notification"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:42
+msgid "Display Manual Logout Toast Notification"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:113
 msgid "Documentation"
 msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:134
+#: views/settings/tabs/track-sessions/body.php:63
+msgid "Editor"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:141
 msgid "Enable Countdown?"
 msgstr "Activer le compte à rebours ?"
 
-#: views/tabs/tpl-inactive-logout-advanced.php:27
+#: views/settings/tabs/role-based/body.php:38
 msgid "Enable Multi-User Feature"
 msgstr "Activer la fonctionnalité multi-utilisateurs"
 
-#: views/tabs/tpl-inactive-logout-basic.php:148
+#: views/settings/tabs/general/sections/redirect.php:27
 msgid "Enable Redirection"
 msgstr "Activer la redirection"
 
-#: views/tabs/tpl-inactive-logout-basic.php:220
-#: views/tabs/tpl-inactive-logout-basic.php:227
-#: views/tabs/tpl-inactive-logout-basic.php:235
-#: views/tabs/tpl-inactive-logout-basic.php:242
-#: views/tabs/tpl-inactive-logout-basic.php:249
-#: views/tabs/tpl-inactive-logout-basic.php:256
-#: views/tabs/tpl-inactive-logout-basic.php:263
+#: views/settings/tabs/general/sections/toast.php:29
+msgid ""
+"Enable this to show a notification informing the user that they have been "
+"logged out due to inactivity. Only works Logout with Redirect."
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:45
+msgid ""
+"Enable this to show a notification when a user logs out from wp-admin, the "
+"frontend, or a logout hook."
+msgstr ""
+
+#. 1: opening forum link, 2: closing link, 3: opening contact link, 4: closing link
+#: views/settings/tabs/support/body.php:101
+#, php-format
+msgid ""
+"Encountered an issue or have a question? Post in the %1$sWordPress.org "
+"Support Forum%2$s or %3$ssend a direct message%4$s."
+msgstr ""
+
+#. 1: opening review link, 2: closing link
+#: views/settings/tabs/support/body.php:144
+#, php-format
+msgid ""
+"Enjoying Inactive Logout? Please take a moment to %1$sleave a 5-star review "
+"on WordPress.org%2$s."
+msgstr ""
+
+#. %d: Minimum number of characters.
+#: core/Base.php:181
+msgid "Enter at least %d characters"
+msgstr ""
+
+#: views/settings/tabs/general/sections/localization.php:27
+#: views/settings/tabs/general/sections/localization.php:34
+#: views/settings/tabs/general/sections/localization.php:45
+#: views/settings/tabs/general/sections/localization.php:52
+#: views/settings/tabs/general/sections/localization.php:59
+#: views/settings/tabs/general/sections/localization.php:66
+#: views/settings/tabs/general/sections/localization.php:73
 msgid "Example"
 msgstr "Exemple"
 
-#: views/tabs/tpl-inactive-logout-support.php:50
-#, php-format
-msgid "Explore documentation: %s."
+#: views/settings/tabs/support/body.php:67
+msgid "Expanded role-based settings and concurrent login priority overrides"
 msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:158
+#: views/settings/tabs/support/body.php:27
+msgid "Explore Inactive Logout Pro"
+msgstr ""
+
+#: views/settings/tabs/general/sections/redirect.php:43
+#: views/settings/tabs/general/sections/redirect.php:47
 msgid "External Page Redirect"
 msgstr "Redirection vers une page externe"
 
-#: views/tabs/tpl-inactive-logout-support.php:64
-#, php-format
-msgid ""
-"Feel free to reach me from %1$s %2$sHere%3$s, if you have any questions or "
-"queries."
-msgstr ""
-"N'hésitez pas à me contacter depuis %1$s %2$sIci%3$s, si vous avez des "
-"questions ou des requêtes."
-
-#: views/tabs/tpl-inactive-logout-support.php:27
-msgid "Force logout by admin on any users."
-msgstr "Déconnexion forcée par l'administrateur de n'importe quel utilisateur."
-
-#: views/tpl-inactive-logout-settings.php:43
-msgid "General"
+#: views/settings/tabs/track-sessions/body.php:37
+msgid "Filter"
 msgstr ""
 
-#: core/Controllers/Admin/StoreController.php:60
+#: views/settings/tabs/support/body.php:58
+msgid "Force logout any active user from the admin dashboard"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:70
+#, fuzzy
+#| msgid "Logout modal popup customizations."
+msgid "Full logout modal popup customization"
+msgstr "Personnalisations des popups modaux de déconnexion."
+
+#: core/Controllers/Admin/StoreController.php:66
 msgid "General Settings saved."
 msgstr "Paramètres généraux enregistrés."
 
-#: views/tpl-inactive-logout-settings.php:54
+#: core/Controllers/Admin/TabRegistry.php:149
+msgid ""
+"Get help, explore documentation, or upgrade to unlock advanced session "
+"controls."
+msgstr ""
+
+#: views/settings/navigation.php:79
 msgid "Go Pro"
 msgstr "Passer à la version Pro"
 
-#: views/tabs/tpl-inactive-logout-basic.php:217
+#: views/settings/tabs/general/sections/localization.php:24
 msgid "Header Text"
 msgstr "Texte de l'en-tête"
 
-#: core/Base.php:70
+#: core/Base.php:85
 msgid "Heads up, Please backup before upgrade!"
 msgstr "Attention, veuillez sauvegarder avant de procéder à la mise à jour !"
+
+#: core/Controllers/Admin/TabRegistry.php:178
+msgid "Help"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:171
+msgid "Hour(s)"
+msgstr ""
 
 #. URI of the plugin
 #. Author URI of the plugin
 msgid "https://inactive-logout.com/"
 msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:54
+#: core/Controllers/Admin/TabRegistry.php:70
+msgid "Idle Logout"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:71
+#: views/settings/tabs/general/sections/idle.php:31
+msgid "Idle Logout Settings"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:61
 msgid "Idle Message Content"
 msgstr "Contenu du message inactif"
 
-#: views/tabs/tpl-inactive-logout-basic.php:45
+#: views/settings/tabs/general/sections/idle.php:45
 msgid "Idle Timeout"
 msgstr "Délai d'inactivité"
 
-#: views/tabs/tpl-inactive-logout-support.php:39
-#, php-format
-msgid ""
-"If you encounter any issues or have any queries please use the %1$s "
-"%2$ssupport forums%3$s or %1$s %4$ssend a support mail%3$s. I will reply to "
-"you at the earliest possible."
-msgstr ""
-"Si vous rencontrez des problèmes ou avez des questions, veuillez utiliser "
-"les %1$s %2$spartenariats de support%3$s ou %1$s %4$senvoi d'un email de "
-"support%3$s. Je vous répondrai dans les plus brefs délais."
-
 #. Name of the plugin
 #. Author of the plugin
-#: core/Base.php:27 core/Backend/Menu.php:26
+#: core/Base.php:40 core/Backend/Menu.php:27 views/settings/navigation.php:27
 msgid "Inactive Logout"
 msgstr "Déconnexion Inactive"
 
-#: core/Backend/Menu.php:25
+#: views/settings/tabs/role-based/body.php:84
+msgid "Inactive logout disabled"
+msgstr ""
+
+#. 1: minimum Pro version, 2: plugins page link open, 3: link close
+#: core/Helpers/CompatibilityHelper.php:98
+#: core/Helpers/CompatibilityHelper.php:122
+#, php-format
+msgid ""
+"Inactive Logout Pro %1$s or newer is required for the current settings "
+"screens. Pro integrations are disabled until you %2$supdate the plugin%3$s."
+msgstr ""
+
+#: views/settings/tabs/support/body.php:24
+msgid ""
+"Inactive Logout Pro adds granular session tracking, forced logouts, custom "
+"redirects, and advanced multi-tab protections."
+msgstr ""
+
+#: core/Backend/Menu.php:26
 msgid "Inactive User Logout Settings"
 msgstr "Paramètres de déconnexion de l'utilisateur inactif"
 
-#: core/Helpers.php:166 legacy/class-inactive-logout-helpers.php:228
+#: views/settings/tabs/support/body.php:53
+msgid "Individual user session history and per-user logouts"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:63
+msgid "Instant logout popups for manually revoked sessions"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:47
+msgid "IP Address"
+msgstr ""
+
+#: legacy/class-inactive-logout-helpers.php:228
 #| msgid ""
 #| "Is inactive logout or few functionalities not working for you? Might be "
 #| "because you have added this user role in Role Based tab?"
@@ -314,90 +524,201 @@ msgstr ""
 "pour vous ? Cela pourrait être parce que vous avez ajouté ce rôle "
 "d'utilisateur dans l'onglet basé sur le rôle ?"
 
-#: views/tabs/tpl-inactive-logout-support.php:25
-msgid "Last Active Timestamp - When was user last active."
+#: core/Helpers/ActivityHelper.php:95
+#: views/settings/tabs/track-sessions/body.php:60
+msgid "Just now"
 msgstr ""
-"Horodatage de la dernière activité - Quand l'utilisateur a-t-il été actif "
-"pour la dernière fois."
 
-#: views/tabs/tpl-inactive-logout-basic.php:50
+#: views/settings/tabs/general/sections/idle.php:151
+msgid ""
+"Keeps the session active when the user interacts with an embedded iframe, "
+"such as hovering over it, focusing it, or when the embedded page reports "
+"activity. Useful for pages containing videos or other embedded content."
+msgstr ""
+"Maintient la session active lorsque l'utilisateur interagit avec un iframe "
+"intégré, par exemple en survolant l'élément, en lui donnant le focus ou "
+"lorsque la page intégrée signale une activité. Utile pour les pages "
+"contenant des vidéos ou d'autres contenus intégrés."
+
+#: core/Backend/UsersTable.php:59
+#: views/settings/tabs/track-sessions/body.php:49
+msgid "Last Active"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:68
+msgid "Last active timestamp and real-time online status indicators"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:181
+msgid ""
+"Leave 0 to use the WordPress default of 14 days. Applies only when Remember "
+"Me is checked at login."
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:172
+msgid ""
+"Leave 0 to use the WordPress default of 48 hours. Applies when Remember Me "
+"is not checked."
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:50
 msgid "Limited to 24 hours i.e 1440 minutes."
 msgstr "Limité à 24 heures, soit 1440 minutes."
 
-#: views/tabs/tpl-inactive-logout-basic.php:212
+#: core/Controllers/Admin/TabRegistry.php:100
+msgid "Localization"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:101
+#: views/settings/tabs/general/sections/localization.php:19
 msgid "Localization Settings"
 msgstr ""
 
-#: core/Base.php:199
+#: core/Base.php:232
 msgid "Logging in. Please wait"
 msgstr "Connexion en cours. Veuillez patienter"
 
-#: views/tabs/tpl-inactive-logout-support.php:22
-msgid "Login Redirections - Redirect on login."
-msgstr "Redirections de connexion - Rediriger lors de la connexion."
-
-#: views/tabs/tpl-inactive-logout-support.php:24
-msgid "Login/Logout time - Last login and logout time."
-msgstr "Temps de connexion/déconnexion - Dernière connexion et déconnexion."
-
-#: views/tabs/tpl-inactive-logout-support.php:31
-msgid "Logout modal popup customizations."
-msgstr "Personnalisations des popups modaux de déconnexion."
-
-#: views/tabs/tpl-inactive-logout-support.php:30
-msgid "Logout popups for manually revoked user sessions."
+#: views/settings/tabs/track-sessions/body.php:21
+msgid "Login"
 msgstr ""
-"Popups de déconnexion pour les sessions utilisateur révoquées manuellement."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:60
+#: views/settings/tabs/track-sessions/body.php:87
+msgid "Login and logout history"
+msgstr ""
+
+#: views/settings/tabs/general/sections/login-limits.php:55
+msgid "Login Limit"
+msgstr ""
+
+#: core/ConcurrentLogin.php:161
+msgid "Login Limit Reached"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:120
+#: views/settings/tabs/general/sections/login-limits.php:23
+msgid "Login Limit Settings"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:119
+msgid "Login Limits"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:44
+msgid "Login Time"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:22
+msgid "Logout"
+msgstr ""
+
+#: views/settings/tabs/general/sections/login-limits.php:44
+msgid "Logout All"
+msgstr ""
+
+#: views/settings/tabs/general/sections/login-limits.php:40
+msgid "Logout Oldest"
+msgstr ""
+
+#: views/settings/tabs/general/sections/login-limits.php:51
+msgid ""
+"Logout Oldest ends the oldest active session, Logout All ends every other "
+"session, and Block New refuses the new login."
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:114
 msgid "Logout Redirect"
 msgstr "Redirection après déconnexion"
 
-#: views/tabs/tpl-inactive-logout-support.php:23
-msgid "Logout Redirections - Redirect on Logout."
-msgstr "Redirections de déconnexion - Rediriger lors de la déconnexion."
+#: views/settings/tabs/general/sections/redirect.php:34
+msgid "Logout Redirect Page"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:66
-#: views/tabs/tpl-inactive-logout-basic.php:82
+#: views/settings/tabs/track-sessions/body.php:45
+msgid "Logout Time"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:49
+msgid "Manual Logout Toast Message"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:73
+#: views/settings/tabs/general/sections/idle.php:89
 msgid "Message to be shown when idle timeout screen shows."
 msgstr "Message à afficher lorsque l'écran de délai d'inactivité s'affiche."
 
-#: core/Helpers.php:24 legacy/class-inactive-logout-helpers.php:66
-#: views/tabs/tpl-inactive-logout-basic.php:48
+#: views/settings/tabs/role-based/body.php:108
+msgid "min"
+msgstr ""
+
+#: legacy/class-inactive-logout-helpers.php:66 core/Helpers/FormatHelper.php:20
+#: views/settings/tabs/general/sections/idle.php:48
 msgid "Minute(s)"
 msgstr "Minutes"
 
-#: views/tabs/tpl-inactive-logout-support.php:20
-msgid "More options to role based settings."
-msgstr "Plus d'options pour les paramètres basés sur les rôles."
-
-#: views/tabs/tpl-inactive-logout-advanced.php:19
+#: views/settings/tabs/role-based/body.php:30
 msgid "Multi-Role Timeout"
 msgstr "Délai d'expiration multi-rôles"
 
-#: views/tabs/tpl-inactive-logout-advanced.php:72
+#: views/settings/tabs/support/body.php:38
+msgid "Multi-tab activity synchronization"
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:162
 msgid "Multiple Logins"
 msgstr "Connexions multiples"
 
-#: views/tabs/tpl-inactive-logout-support.php:18
-msgid "Multiple tab sync."
-msgstr "Synchronisation de plusieurs onglets."
+#: views/settings/tabs/role-based/body.php:89
+msgid "Multiple logins blocked"
+msgstr ""
+
+#. 1: opening support link, 2: closing link, 3: opening changelog link, 4: closing link
+#: views/settings/tabs/support/body.php:85
+#, php-format
+msgid ""
+"Need assistance? Submit a ticket through the %1$sPro Support Portal%2$s or "
+"view recent releases on the %3$sChangelog%4$s."
+msgstr ""
+
+#: views/settings/tabs/support/body.php:96
+msgid "Need Help?"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:22
+msgid "Need more control over user sessions?"
+msgstr ""
 
 #: legacy/class-inactive-logout-helpers.php:217
-#: views/tabs/tpl-inactive-logout-support.php:14
 #| msgid "Need more features?"
 msgid "Need more features ?"
 msgstr "Besoin de plus de fonctionnalités ?"
 
-#: views/tabs/tpl-inactive-logout-basic.php:176
-msgid "No Posts Found."
-msgstr "Aucun article trouvé."
+#: core/Helpers/ActivityHelper.php:76
+msgid "Never Logged In"
+msgstr ""
 
-#: core/Controllers/AdminController.php:36
+#: core/Base.php:179
+msgid "No results found"
+msgstr ""
+
+#: core/Controllers/AdminController.php:34
 msgid "Not allowed"
 msgstr "Non autorisé"
 
-#: views/tabs/tpl-inactive-logout-basic.php:49
+#: views/settings/tabs/general/sections/idle.php:152
+msgid ""
+"Note: This feature may not work consistently across all embedded content due "
+"to cross-origin browser security restrictions. Activity detection depends on "
+"what the embedded iframe allows the plugin to access. Hovering over an "
+"embedded player may also count as activity, preventing idle logout."
+msgstr ""
+"Remarque : En raison des restrictions de sécurité du navigateur entre "
+"origines, cette fonctionnalité peut ne pas fonctionner de manière "
+"cohérente avec tous les contenus intégrés. La détection d'activité dépend "
+"de ce que l'iframe intégré autorise le plugin à accéder. Le survol d'un "
+"lecteur intégré peut également être considéré comme une activité et "
+"empêcher la déconnexion pour inactivité."
+
+#: views/settings/tabs/general/sections/idle.php:49
 msgid ""
 "Note: When multi-role is activated, the modal will be displayed based on the "
 "idle timeout selected for each individual user role."
@@ -405,32 +726,48 @@ msgstr ""
 "Remarque : Lorsque la fonction multi-rôles est activée, le modal s'affichera "
 "en fonction du délai d'inactivité sélectionné pour chaque rôle utilisateur."
 
-#: views/tabs/tpl-inactive-logout-basic.php:234
+#: views/settings/tabs/general/sections/login-limits.php:58
+msgid ""
+"Number of active sessions an account can have at the same time. (Set "
+"individual limit from role based or user based in pro version)."
+msgstr ""
+
+#: views/settings/tabs/support/body.php:119
+msgid "official documentation"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:68
+#: views/settings/tabs/track-sessions/body.php:77
+msgid "Offline"
+msgstr ""
+
+#: views/settings/tabs/general/sections/localization.php:44
 msgid "OK"
 msgstr "D'accord"
 
-#: core/Base.php:197 core/Base.php:201
-#: views/tabs/tpl-inactive-logout-basic.php:248
+#: core/Base.php:230 core/Base.php:234
+#: views/settings/tabs/general/sections/localization.php:58
 msgid "Ok"
 msgstr "OK"
 
-#: views/tabs/tpl-inactive-logout-support.php:26
-msgid "Online Status - Is user currently active or inactive."
-msgstr "Statut en ligne - L'utilisateur est-il actuellement actif ou inactif."
+#: views/settings/tabs/track-sessions/body.php:59
+msgid "Online"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:111
+#: views/settings/tabs/general/sections/idle.php:118
 msgid "Only to Authenticated Users"
 msgstr "Uniquement pour les utilisateurs authentifiés"
 
-#: views/tabs/tpl-inactive-logout-basic.php:37
+#: views/settings/tabs/support/body.php:72
+msgid "OpenID Connect Generic Client compatibility (including Kinde)"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:37
 msgid "Override for all sites"
 msgstr "Remplacer pour tous les sites"
 
-#: views/tabs/tpl-inactive-logout-support.php:21
-msgid "Override multiple login priority."
-msgstr "Priorité de connexion multiple écrasée."
-
-#: core/Base.php:25
+#. 1: Required PHP version, 2: Plugin name.
+#: core/Base.php:38
 #, php-format
 msgid ""
 "PHP version %1$s or greater is required for %2$s. Please update your PHP "
@@ -439,19 +776,31 @@ msgstr ""
 "La version PHP %1$s ou supérieure est requise pour %2$s. Veuillez mettre à "
 "jour votre version de PHP pour utiliser le plugin."
 
-#: views/tabs/tpl-inactive-logout-support.php:43
-msgid "Premium Support Ticket"
-msgstr "Ticket de support premium"
+#: core/Base.php:183
+msgid "Please enter a valid URL."
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:202
+#: views/settings/tabs/general/sections/login-limits.php:28
 msgid "Prevent Multiple Logins"
 msgstr "Empêcher les connexions multiples"
 
-#: views/tabs/tpl-inactive-logout-support.php:58
-msgid "Rate Inactive Logout"
-msgstr "Évaluer Inactive Logout"
+#: views/settings/tabs/support/body.php:80
+msgid "Priority Pro Support"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:151
+#: views/settings/tabs/support/body.php:21
+msgid "Pro Add-on"
+msgstr ""
+
+#: views/settings/tabs/support/body.php:139
+msgid "Rate the Plugin"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:89
+msgid "Real-time online status and last active time"
+msgstr ""
+
+#: views/settings/tabs/general/sections/redirect.php:30
 #| msgid ""
 #| "Redirect a user to a specific page after session logout or on logout "
 #| "button click."
@@ -462,62 +811,135 @@ msgstr ""
 "Rediriger un utilisateur vers une page spécifique après la déconnexion de la "
 "session ou en cliquant sur le bouton de déconnexion."
 
-#: views/tabs/tpl-inactive-logout-basic.php:155
-msgid "Redirect Page"
-msgstr "Page de redirection"
+#: core/Controllers/Admin/TabRegistry.php:80
+msgid "Redirection"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:144
+#: core/Controllers/Admin/TabRegistry.php:81
+#: views/settings/tabs/general/sections/redirect.php:22
 msgid "Redirection Settings"
 msgstr "Paramètres de redirection"
 
-#: core/Controllers/Admin/StoreController.php:131
+#: views/settings/tabs/general/sections/idle.php:177
+msgid "Remember Me Session Length"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:52
+msgid ""
+"Replace your message here; which is displayed after a manual logout "
+"(Applicable only when \"Display Manual Logout Toast Notification\" is "
+"enabled)"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:38
+msgid ""
+"Replace your message here; which is displayed in a toast notification "
+"confirming successful logout whenever an inactive user is automatically "
+"logged out (Applicable only when \"Show Logout Toast Message\" is enabled)"
+msgstr ""
+
+#: core/Controllers/Admin/StoreController.php:151
 msgid "Reset advanced settings successful."
 msgstr "Réinitialisation des paramètres avancés réussie."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:127
+#: views/settings/tabs/role-based/body.php:200
 msgid "Reset Role Based Settings"
 msgstr "Réinitialiser les paramètres basés sur les rôles"
 
-#: views/tpl-inactive-logout-settings.php:46
+#: core/Controllers/Admin/TabRegistry.php:140
+msgid ""
+"Review login, logout, browser, IP, and online-status details for every "
+"session."
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:32
+msgid "Role"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:110
 msgid "Role Based"
 msgstr ""
 
-#: core/Controllers/Admin/StoreController.php:127
+#: core/Controllers/Admin/TabRegistry.php:111
+msgid "Role Based Settings"
+msgstr ""
+
+#: core/Controllers/Admin/StoreController.php:147
 msgid "Role based settings reset."
 msgstr "Réinitialisation des paramètres basés sur les rôles."
 
-#: core/Controllers/Admin/StoreController.php:107
+#: core/Controllers/Admin/StoreController.php:127
 msgid "Role based settings saved."
 msgstr "Paramètres basés sur les rôles sauvegardés."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:125
-#: views/tabs/tpl-inactive-logout-basic.php:272
+#: core/Views/SettingsPanel.php:42 views/settings/tabs/general/form.php:44
+#: views/settings/tabs/role-based/body.php:198
 msgid "Save Changes"
 msgstr "Sauvegarder les modifications"
 
-#: views/tabs/tpl-inactive-logout-basic.php:272
+#: views/settings/layout.php:39 views/settings/tabs/general/form.php:44
 msgid "Saving.. Please wait"
 msgstr "Enregistrement en cours.. Veuillez patienter"
 
-#: views/tabs/tpl-inactive-logout-basic.php:89
+#: core/Base.php:188
+msgid "Search by page name or \"External page redirect\"…"
+msgstr ""
+
+#: views/settings/tabs/general/sections/redirect.php:40
+msgid "Search by page name or &quot;External page redirect&quot;…"
+msgstr ""
+
+#: core/Base.php:182
+msgid "Search failed. Please try again."
+msgstr ""
+
+#: core/Base.php:178
+msgid "Searching…"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:96
 msgid "Second(s)"
 msgstr "Seconde(s)"
 
-#: views/tabs/tpl-inactive-logout-basic.php:184
-msgid "Select a page to redirect to after session timeout and clicking OK."
+#: views/settings/tabs/track-sessions/body.php:85
+msgid "See exactly where and when your users are active."
 msgstr ""
-"Sélectionnez une page vers laquelle rediriger après l'expiration de la "
-"session et le clic sur OK."
 
-#: views/tabs/tpl-inactive-logout-basic.php:70
+#: views/settings/tabs/general/sections/redirect.php:56
+msgid ""
+"Select a page to redirect to after session timeout and clicking OK. Search "
+"for \"External page redirect\" in order to apply external page redirect."
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:16
+msgid "Select range of dates to filter"
+msgstr ""
+
+#: core/Base.php:187 views/settings/tabs/role-based/body.php:43
+msgid "Select user roles"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:159
+msgid "Session & Logout"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:168
+msgid "Session Length"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:161
+msgid "Session Length Settings"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:77
 msgid "Session Logout Message"
 msgstr "Message de déconnexion de session"
 
-#: core/Base.php:202 views/tabs/tpl-inactive-logout-basic.php:219
+#: core/Base.php:235 views/settings/tabs/general/sections/localization.php:26
 msgid "Session Timeout"
 msgstr "Expiration de la session"
 
-#: views/tabs/tpl-inactive-logout-advanced.php:62
+#: views/settings/tabs/role-based/body.php:116
 #| msgid ""
 #| "Set different redirect page URL for each user role. This is affected when "
 #| "a user is logged out."
@@ -528,7 +950,7 @@ msgstr ""
 "Définissez une URL de page de redirection différente pour chaque rôle "
 "utilisateur. Cela prend effet lors de la déconnexion d'un utilisateur."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:56
+#: views/settings/tabs/role-based/body.php:99
 #| msgid ""
 #| "Set different timeout duration for each user role. Defined in minutes."
 msgid "Set different timeout duration for each user roles. Defined in minutes."
@@ -536,23 +958,35 @@ msgstr ""
 "Définissez une durée d'expiration différente pour chaque rôle utilisateur. "
 "Définie en minutes."
 
-#: core/Base.php:259 views/tpl-inactive-logout-settings.php:21
+#: core/Base.php:293 views/settings/navigation.php:29
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/tabs/tpl-inactive-logout-basic.php:108
+#: views/settings/tabs/general/sections/idle.php:115
 msgid "Show Popup Behaviour"
 msgstr "Afficher le comportement du pop-up"
 
-#: views/tabs/tpl-inactive-logout-basic.php:101
+#: views/settings/tabs/general/sections/idle.php:108
 msgid "Show Popup Message Only"
 msgstr "Afficher uniquement le message du pop-up"
 
-#: views/tpl-inactive-logout-settings.php:52
+#: views/settings/tabs/track-sessions/body.php:48
+msgid "Status"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:72
+msgid "Subscriber"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:147
 msgid "Support"
 msgstr "Support"
 
-#: core/Base.php:74
+#: core/Controllers/Admin/TabRegistry.php:148
+msgid "Support & Resources"
+msgstr ""
+
+#: core/Base.php:89
 msgid ""
 "The latest update includes some substantial changes across different areas "
 "of the plugin. We highly recommend you backup your site before upgrading, "
@@ -563,7 +997,13 @@ msgstr ""
 "votre site avant la mise à niveau et de vous assurer de d'abord mettre à "
 "jour dans un environnement de staging."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:41
+#: views/settings/tabs/general/sections/idle.php:173
+msgid ""
+"This controls how long the login session lasts, even when the user stays "
+"active. It is separate from the idle timeout."
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:55
 msgid ""
 "This will allow you to define different timeout constraint according to "
 "different selected user roles."
@@ -571,24 +1011,24 @@ msgstr ""
 "Cela vous permettra de définir différentes contraintes de délai en fonction "
 "des rôles d'utilisateur sélectionnés."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:23
+#: views/settings/tabs/role-based/body.php:33
 msgid "This will enable multi-user role timeout functionality."
 msgstr ""
 "Cela activera la fonctionnalité de délai pour plusieurs rôles d'utilisateur."
 
-#: views/tabs/tpl-inactive-logout-basic.php:205
+#: views/settings/tabs/general/sections/login-limits.php:31
 msgid "This will prevent the same user from logging in at multiple locations."
 msgstr ""
 "Cela empêchera le même utilisateur de se connecter à plusieurs endroits."
 
-#: views/tabs/tpl-inactive-logout-basic.php:137
+#: views/settings/tabs/general/sections/idle.php:144
 msgid ""
 "This will show a countdown at the bottom of the screen for both backend and "
 "frontend users - indicating that the user will be logged out in a defined "
 "period."
 msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:104
+#: views/settings/tabs/general/sections/idle.php:111
 msgid ""
 "This will show the warning message in a pop-up, but the user will not be "
 "logged out."
@@ -596,31 +1036,89 @@ msgstr ""
 "Cela affichera le message d'avertissement dans une fenêtre contextuelle, "
 "mais l'utilisateur ne sera pas déconnecté."
 
-#: views/tabs/tpl-inactive-logout-advanced.php:54
+#: views/settings/tabs/role-based/body.php:97
 msgid "Timeout"
 msgstr "Délai"
 
-#: views/tabs/tpl-inactive-logout-basic.php:86
+#: views/settings/tabs/general/sections/idle.php:93
 msgid "Timeout Countdown Period"
 msgstr "Période du compte à rebours du délai"
 
-#: views/tabs/tpl-inactive-logout-basic.php:112
+#: views/settings/tabs/general/sections/idle.php:119
 msgid "To all Users (Non Authenticated users as well)"
 msgstr "À tous les utilisateurs (y compris les utilisateurs non authentifiés)"
 
-#: views/tabs/tpl-inactive-logout-support.php:29
-msgid "Track User Session and Logout individually."
-msgstr "Suivre la session utilisateur et la déconnexion individuellement."
+#: core/Controllers/Admin/TabRegistry.php:90
+msgid "Toast Logout"
+msgstr ""
 
-#: core/Base.php:224
+#: core/Controllers/Admin/TabRegistry.php:91
+#: views/settings/tabs/general/sections/toast.php:20
+msgid "Toast Logout Settings"
+msgstr ""
+
+#: views/settings/tabs/general/sections/toast.php:35
+msgid "Toast Message"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:138
+#: core/Controllers/Admin/TabRegistry.php:139
+msgid "Track Sessions"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:84
+msgid "Track Sessions is a PRO feature"
+msgstr ""
+
+#: core/Base.php:258
 msgid "Tracking activity!"
 msgstr "Suivi de l'activité !"
 
-#: views/tabs/tpl-inactive-logout-basic.php:188
+#: views/settings/tabs/general/sections/idle.php:148
+msgid "Treat Iframe Activity as User Activity"
+msgstr ""
+"Considérer l'activité dans un iframe comme une activité de l'utilisateur"
+
+#: views/settings/tabs/general/sections/toast.php:30
+msgid "Try it out!"
+msgstr ""
+
+#: views/settings/tabs/general/sections/redirect.php:60
 msgid "Turn off Automatic Redirect"
 msgstr "Désactiver la redirection automatique"
 
-#: views/tabs/tpl-inactive-logout-basic.php:130
+#: views/settings/tabs/track-sessions/body.php:19
+msgid "Type"
+msgstr ""
+
+#: core/Base.php:186
+msgid "Unable to load the toast preview."
+msgstr ""
+
+#: core/Base.php:185
+msgid "Unable to reset settings. Please try again."
+msgstr ""
+
+#: core/Base.php:184
+msgid "Unable to save settings. Please try again."
+msgstr ""
+
+#: core/Backend/Common.php:14 core/Backend/Common.php:39
+#: core/Controllers/Admin/StoreController.php:22
+#: core/Controllers/Admin/StoreController.php:78
+#: core/Controllers/Admin/StoreController.php:132
+msgid "Unauthorized."
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:95
+msgid "Unlock Track Sessions"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:92
+msgid "Upgrade to unlock session tracking, forced logouts, and more."
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:137
 msgid ""
 "Use {wakup_timout} to show minutes. This is message that will be shown when "
 "inactive."
@@ -628,55 +1126,50 @@ msgstr ""
 "Utilisez {wakup_timout} pour afficher les minutes. C'est le message qui "
 "s'affiche quand il est inactif."
 
-#: views/tpl-inactive-logout-settings.php:49
+#: views/settings/tabs/track-sessions/body.php:43
+msgid "User"
+msgstr ""
+
+#: core/Controllers/Admin/TabRegistry.php:129
 msgid "User Based"
 msgstr ""
 
-#: views/tabs/tpl-inactive-logout-advanced.php:52
-msgid "User Role"
-msgstr "Rôle d'utilisateur"
+#: core/Controllers/Admin/TabRegistry.php:130
+msgid "User Based Settings"
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-advanced.php:95
+#: core/ConcurrentLogin.php:144
+msgid ""
+"User login has reached its limit. Please logout from other devices to "
+"continue login in."
+msgstr ""
+
+#: views/settings/tabs/role-based/body.php:129
 msgid "Valid URL is required for this field."
 msgstr "Une URL valide est requise pour ce champ."
 
-#: views/tabs/tpl-inactive-logout-basic.php:127
+#: views/settings/tabs/general/sections/idle.php:134
 msgid "Wakeup !"
 msgstr "Réveillez-vous !"
 
-#: views/tabs/tpl-inactive-logout-basic.php:246
+#: views/settings/tabs/general/sections/localization.php:56
 msgid "Wakeup Button Text"
 msgstr "Texte du bouton de réveil"
 
-#: views/tabs/tpl-inactive-logout-support.php:53
-msgid "Want to Contribute with Translations?"
-msgstr "Vous souhaitez contribuer avec des traductions ?"
+#. %s: support email link
+#: views/settings/tabs/support/body.php:131
+#, php-format
+msgid ""
+"Want to translate Inactive Logout into your language? Send your translation "
+"files to %s."
+msgstr ""
 
-#: views/tabs/tpl-inactive-logout-basic.php:118
+#: views/settings/tabs/general/sections/idle.php:125
 #| msgid "Warn Message Content"
 msgid "Warning Message Content"
 msgstr "Avertir le contenu du message"
 
-#: views/tabs/tpl-inactive-logout-support.php:54
-#, php-format
-msgid ""
-"We really appreciate and welcome translation contributions. Please send us "
-"an email at %s with translation file if you want to contribute."
-msgstr ""
-"Nous apprécions vraiment et accueillons les contributions en traduction. "
-"Veuillez nous envoyer un email à %s avec le fichier de traduction si vous "
-"voulez contribuer."
-
-#: views/tabs/tpl-inactive-logout-support.php:59
-#, php-format
-msgid ""
-"We really appreciate if you can spare a minute to %1$s %2$srate the "
-"plugin%3$s."
-msgstr ""
-"Nous vous serions très reconnaissants si vous pouviez prendre une minute "
-"pour %1$s %2$sévaluer le plugin%3$s."
-
-#: views/tabs/tpl-inactive-logout-basic.php:40
+#: views/settings/tabs/general/sections/idle.php:40
 msgid ""
 "When checked below settings will be effective and used for all sites in the "
 "network."
@@ -684,7 +1177,16 @@ msgstr ""
 "Lorsque cette option est activée, les paramètres ci-dessous seront appliqués "
 "et utilisés pour tous les sites du réseau."
 
-#: views/tabs/tpl-inactive-logout-basic.php:114
+#: views/settings/tabs/general/sections/login-limits.php:35
+msgid "When the login limit is reached"
+msgstr ""
+
+#: views/settings/tabs/track-sessions/body.php:73
+#: views/settings/tabs/track-sessions/body.php:74
+msgid "Yesterday"
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:121
 msgid ""
 "You can choose to show this popup for all users or only authenticated users. "
 "You can mix this with a bit of redirection from redirection settings."
@@ -693,7 +1195,11 @@ msgstr ""
 "utilisateurs ou uniquement les utilisateurs authentifiés. Vous pouvez "
 "combiner cela avec une redirection à partir des paramètres de redirection."
 
-#: views/tabs/tpl-inactive-logout-basic.php:127
+#: core/Toast.php:187
+msgid "You have been automatically logged out due to inactivity."
+msgstr ""
+
+#: views/settings/tabs/general/sections/idle.php:134
 msgid ""
 "You have been inactive for {wakup_timout}. Press continue to continue "
 "browsing."
@@ -701,23 +1207,22 @@ msgstr ""
 "Vous avez été inactif pendant {wakup_timout}. Appuyez sur Continuer pour "
 "continuer votre navigation."
 
-#: core/Base.php:204
+#: core/Base.php:237
 msgid "You have been logged out because of inactivity."
 msgstr "Vous avez été déconnecté en raison de l'inactivité."
 
-#: core/Base.php:223 views/tabs/tpl-inactive-logout-basic.php:262
+#: core/Toast.php:184
+msgid "You have been logged out."
+msgstr ""
+
+#: core/Base.php:257 views/settings/tabs/general/sections/localization.php:72
 msgid "You were last active on"
 msgstr "Vous avez été actif pour la dernière fois le"
 
-#: core/Base.php:222 views/tabs/tpl-inactive-logout-basic.php:255
+#: core/Base.php:256 views/settings/tabs/general/sections/localization.php:65
 msgid "You will be logged out in"
 msgstr "Vous serez déconnecté dans"
 
-#: views/tpl-inactive-logout-settings.php:10
-#, php-format
-msgid ""
-"You're using Inactive Logout Free. To unlock more features, consider "
-"%1$sUpgrading to Pro%2$s"
+#: views/settings/tabs/track-sessions/body.php:56
+msgid "—"
 msgstr ""
-"Vous utilisez Inactive Logout Free. Pour débloquer plus de fonctionnalités, "
-"envisagez %1$sde passer à la version Pro%2$s"

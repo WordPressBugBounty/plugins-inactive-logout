@@ -2,6 +2,12 @@
 
 namespace Codemanas\InactiveLogout;
 
+use Codemanas\InactiveLogout\Helpers\ConcurrentLoginHelper;
+use Codemanas\InactiveLogout\Helpers\OptionHelper;
+use WP_Error;
+use WP_Session_Tokens;
+use WP_User;
+
 /**
  * Core Functions for Concurrent Logins
  *
@@ -16,7 +22,7 @@ class ConcurrentLogin {
 	 */
 	public function __construct() {
 		add_action( 'wp_loaded', array( $this, 'concurrent_logins' ) );
-//		$this->concurrent_logins();
+		add_filter( 'wp_authenticate_user', array( $this, 'block_new_login' ), 1000 );
 	}
 
 	/**
@@ -35,19 +41,15 @@ class ConcurrentLogin {
 	 * @return array
 	 */
 	public function get_current_session() {
-		$sessions = \WP_Session_Tokens::get_instance( get_current_user_id() );
+		$sessions = WP_Session_Tokens::get_instance( get_current_user_id() );
 
 		return $sessions->get( wp_get_session_token() );
 	}
 
 	/**
-	 * Only allow one session per user
+	 * Enforce logout modes for authenticated sessions.
 	 *
-	 * If the current user's session has been taken over by a newer
-	 * session then we will destroy their session automattically and
-	 * they will have to login again to continue.
-	 *
-	 * @action init
+	 * @return void
 	 */
 	public function concurrent_logins() {
 		if ( ! $this->user_has_multiple_sessions() ) {
@@ -55,12 +57,17 @@ class ConcurrentLogin {
 		}
 
 		$user_id = get_current_user_id();
+		$user    = wp_get_current_user();
+
+		if ( ! $this->is_user_enforced( $user_id, $user, 'session' ) ) {
+			return;
+		}
 
 		/**
 		 * Filter to allow certain users to have concurrent sessions when necessary
 		 *
 		 * @param  bool  $prevent
-		 * @param  int  $user_id  ID of the current user
+		 * @param  int   $user_id  ID of the current user
 		 *
 		 * @return bool
 		 */
@@ -69,33 +76,421 @@ class ConcurrentLogin {
 		}
 
 		/**
-		 * Filter to limit number of concurrent users
+		 * Legacy filter to disable count-based enforcement.
 		 */
 		if ( false === (bool) apply_filters( 'ina_limit_logins_by_count', $user_id ) ) {
 			return;
 		}
 
-		// Finding maximum value of all sessions available.
-		$sessions = wp_get_all_sessions();
+		$mode = ConcurrentLoginHelper::getMode();
 
-		//Guard: if session is empoty.
-		if ( empty( $sessions ) ) return;
+		if ( 'block_new' === $mode ) {
+			return;
+		}
 
-		$newest   = max( wp_list_pluck( $sessions, 'login' ) );
-		$session  = $this->get_current_session();
+		$manager  = WP_Session_Tokens::get_instance( $user_id );
+		$sessions = $this->get_verifier_sessions( $manager );
 
-		//Guard: if sesion is not an array.
-		if ( ! is_array( $session ) ) return;
+		if ( count( $sessions ) < 2 ) {
+			return;
+		}
 
-		if ( $session['login'] === $newest ) {
+		if ( 'logout_all' === $mode ) {
+			$this->logout_all( $user_id, $sessions );
+
+			return;
+		}
+
+		if ( 'logout_oldest' === $mode ) {
+			$this->logout_oldest( $user_id, $sessions, $user, $manager );
+		}
+	}
+
+	/**
+	 * Block a new login when Block New is selected and the limit is reached.
+	 *
+	 * @param  WP_User|WP_Error  $user WordPress user or error from an earlier authenticator.
+	 *
+	 * @return WP_User|WP_Error
+	 */
+	public function block_new_login( $user ) {
+		if ( is_wp_error( $user ) || ! $user instanceof WP_User || wp_doing_cron() ) {
+			return $user;
+		}
+
+		if ( 'block_new' !== ConcurrentLoginHelper::getMode() ) {
+			return $user;
+		}
+
+		if ( ! $this->is_user_enforced( $user->ID, $user, 'authentication' ) ) {
+			return $user;
+		}
+
+		$limit = $this->get_limit_for_user( $user->ID, $user );
+		$sessions = WP_Session_Tokens::get_instance( $user->ID )->get_all();
+
+		if ( count( $sessions ) < $limit ) {
+			return $user;
+		}
+
+		/**
+		 * Fires immediately before a login is blocked by the login limit.
+		 *
+		 * @param  WP_User  $user  User attempting to log in.
+		 * @param  int      $limit Effective login limit.
+		 */
+		do_action( 'ina_concurrent_login_blocked', $user, $limit );
+
+		$message = '<p>' . esc_html__( 'User login has reached its limit. Please logout from other devices to continue login in.', 'inactive-logout' ) . '</p>';
+
+		/**
+		 * Filter the message shown when a new login is blocked.
+		 *
+		 * @param  string   $message Default message.
+		 * @param  WP_User  $user    User attempting to log in.
+		 * @param  int      $limit   Effective login limit.
+		 */
+		$message = apply_filters( 'ina_concurrent_blocked_message', $message, $user, $limit );
+
+		/**
+		 * Filter the title used when a new login is blocked.
+		 *
+		 * @param  string   $title Default title.
+		 * @param  WP_User  $user  User attempting to log in.
+		 */
+		$title = apply_filters( 'ina_concurrent_blocked_title', __( 'Login Limit Reached', 'inactive-logout' ), $user );
+
+		/**
+		 * Filter whether an AJAX login receives a WP_Error instead of a wp_die screen.
+		 *
+		 * @param  bool     $use_error Use the AJAX error response.
+		 * @param  WP_User  $user     User attempting to log in.
+		 */
+		$use_error = apply_filters( 'ina_concurrent_blocked_use_ajax_error', true, $user );
+
+		if ( wp_doing_ajax() && $use_error ) {
+			return new WP_Error( 'ina_concurrent_login_limit', $message );
+		}
+
+		wp_die( wp_kses_post( $message ), esc_html( $title ) );
+
+		return $user;
+	}
+
+	/**
+	 * Get the effective limit for a user.
+	 *
+	 * @param  int          $user_id User ID.
+	 * @param  WP_User|null $user    User object when available.
+	 *
+	 * @return int
+	 */
+	public function get_limit_for_user( $user_id, $user = null ): int {
+		$limit = ConcurrentLoginHelper::getLimit();
+
+		/**
+		 * Filter the effective login limit for a user.
+		 *
+		 * @param  int          $limit   Default limit from settings.
+		 * @param  int          $user_id User ID.
+		 * @param  WP_User|null $user    User object when available.
+		 */
+		$limit = apply_filters( 'ina_concurrent_login_limit_for_user', $limit, $user_id, $user );
+
+		return max( 1, absint( $limit ) );
+	}
+
+	/**
+	 * Get sessions keyed by their WordPress session verifier.
+	 *
+	 * WP_Session_Tokens::get_all() drops verifier keys on WordPress 7.1+, so
+	 * the protected get_sessions() method is used to keep them. Destroying a
+	 * specific session requires its verifier, not the raw cookie token.
+	 *
+	 * @param  WP_Session_Tokens $manager Session manager.
+	 *
+	 * @return array<string,array> Sessions keyed by verifier.
+	 */
+	private function get_verifier_sessions( $manager ): array {
+		try {
+			$method = new \ReflectionMethod( $manager, 'get_sessions' );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$method->setAccessible( true );
+			}
+			$sessions = $method->invoke( $manager );
+
+			if ( is_array( $sessions ) ) {
+				return $sessions;
+			}
+		} catch ( \ReflectionException $e ) {
+			// Fall back to the public API below.
+		}
+
+		return wp_get_all_sessions();
+	}
+
+	/**
+	 * Destroy a session by its verifier.
+	 *
+	 * @param  WP_Session_Tokens $manager  Session manager.
+	 * @param  string            $verifier Session verifier.
+	 *
+	 * @return void
+	 */
+	private function destroy_verifier_session( $manager, string $verifier ): void {
+		try {
+			$method = new \ReflectionMethod( $manager, 'update_session' );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$method->setAccessible( true );
+			}
+			$method->invoke( $manager, $verifier, null );
+
+			return;
+		} catch ( \ReflectionException $e ) {
+			// Fall back to the public API below.
+		}
+
+		if ( is_object( $manager ) && method_exists( $manager, 'destroy' ) ) {
+			$manager->destroy( $verifier );
+		}
+	}
+
+	/**
+	 * Get the verifier for the current session token.
+	 *
+	 * @return string
+	 */
+	private function get_current_verifier(): string {
+		$token = wp_get_session_token();
+
+		return '' !== $token ? hash( 'sha256', $token ) : '';
+	}
+
+	/**
+	 * Whether concurrent login enforcement applies to a user.
+	 *
+	 * @param  int          $user_id User ID.
+	 * @param  WP_User|null $user    User object when available.
+	 *
+	 * @return bool
+	 */
+	private function is_user_enforced( $user_id, $user = null, $context = 'session' ): bool {
+		if ( ! $this->is_feature_enabled( $user_id, $user, $context ) ) {
+			return false;
+		}
+
+		/**
+		 * Filter whether concurrent login enforcement applies to a user.
+		 *
+		 * @param  bool         $enforce Default enforcement state.
+		 * @param  int          $user_id User ID.
+		 * @param  WP_User|null $user    User object when available.
+		 * @param  string       $context Either "session" or "authentication".
+		 */
+		$enforce = apply_filters( 'ina_concurrent_login_allow_user', true, $user_id, $user, $context );
+
+		return false !== (bool) $enforce;
+	}
+
+	/**
+	 * Determine whether concurrent login enforcement is enabled for a user.
+	 *
+	 * Hierarchy: Global < Role Based < User Based (User Based is applied via `ina_concurrent_login_enabled`, highest).
+	 * - Global: "__ina_concurrent_login" enables enforcement by default.
+	 * - Role Based: if a matching role setting exists, a checked "enforce" flag (disabled_concurrent_login truthy)
+	 *   enables enforcement (overrides global). If unchecked/falsy, enforcement is disabled for that role in all
+	 *   contexts (session and authentication).
+	 * - User Based: highest priority; addons set this via the `ina_concurrent_login_enabled` filter.
+	 *
+	 * @param  int          $user_id User ID.
+	 * @param  WP_User|null $user    User object when available.
+	 * @param  string       $context Either "session" or "authentication".
+	 *
+	 * @return bool
+	 */
+	private function is_feature_enabled( $user_id, $user = null, $context = 'session' ): bool {
+		$enabled      = ! empty( OptionHelper::get( '__ina_concurrent_login' ) );
+		$role_setting = $this->get_role_setting_for_user( $user_id, $user );
+
+		// Role Based overrides (Global < Role Based).
+		if ( null !== $role_setting ) {
+			if ( ! empty( $role_setting['disabled_concurrent_login'] ) ) {
+				// Checked/enforce: override global to enable.
+				$enabled = true;
+			} else {
+				// Unchecked: never enforce for this role in any context.
+				$enabled = false;
+			}
+		}
+
+		/**
+		 * Filter whether concurrent login enforcement is enabled.
+		 * User Based (highest) should be applied here by addons.
+		 *
+		 * @param  bool         $enabled Current enforcement state.
+		 * @param  int          $user_id User ID.
+		 * @param  WP_User|null $user    User object when available.
+		 * @param  string       $context Either "session" or "authentication".
+		 */
+		return false !== (bool) apply_filters( 'ina_concurrent_login_enabled', $enabled, $user_id, $user, $context );
+	}
+
+	/**
+	 * Get the role setting that applies to a user.
+	 *
+	 * @param  int          $user_id User ID.
+	 * @param  WP_User|null $user    User object when available.
+	 *
+	 * @return array|null
+	 */
+	private function get_role_setting_for_user( $user_id, $user = null ): ?array {
+		if ( empty( OptionHelper::get( '__ina_enable_timeout_multiusers' ) ) ) {
+			return null;
+		}
+
+		$settings = OptionHelper::get( '__ina_multiusers_settings' );
+		if ( ! is_array( $settings ) ) {
+			return null;
+		}
+
+		$user = $user instanceof WP_User ? $user : get_user_by( 'id', $user_id );
+		if ( ! $user ) {
+			return null;
+		}
+
+		$roles = (array) $user->roles;
+		if ( empty( $roles ) ) {
+			$roles = array( 'no_role' );
+		}
+
+		foreach ( $settings as $setting ) {
+			if ( ! is_array( $setting ) || empty( $setting['role'] ) ) {
+				continue;
+			}
+
+			if ( in_array( $setting['role'], $roles, true ) ) {
+				return $setting;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Destroy all other sessions for the newest session.
+	 *
+	 * @param  int   $user_id  User ID.
+	 * @param  array $sessions All sessions for the user.
+	 *
+	 * @return void
+	 */
+	private function logout_all( $user_id, array $sessions ) {
+		$current_verifier = $this->get_current_verifier();
+
+		$newest  = max( wp_list_pluck( $sessions, 'login' ) );
+		$session = $this->get_current_session();
+
+		if ( ! is_array( $session ) || empty( $session['login'] ) ) {
+			return;
+		}
+
+		if ( (int) $session['login'] === (int) $newest ) {
+			$destroyed = array_values( array_diff( array_keys( $sessions ), array( $current_verifier ) ) );
+
 			wp_destroy_other_sessions();
 
-			do_action( 'ina_otherSessionsLoggedOut', $user_id );
-		} else {
-			wp_destroy_current_session();
+			if ( ! empty( $destroyed ) ) {
+				do_action( 'ina_sessionsLoggedOut', $user_id, $destroyed, 'logout_all' );
+			}
 
-			do_action( 'ina_currentSessionsLoggedOut', $user_id );
+			do_action( 'ina_otherSessionsLoggedOut', $user_id );
+
+			return;
 		}
+
+		wp_destroy_current_session();
+
+		do_action( 'ina_sessionsLoggedOut', $user_id, array( $current_verifier ), 'logout_all' );
+		do_action( 'ina_currentSessionsLoggedOut', $user_id );
+	}
+
+	/**
+	 * Destroy the oldest sessions until the user is within the limit.
+	 *
+	 * @param  int               $user_id  User ID.
+	 * @param  array             $sessions Sessions keyed by verifier.
+	 * @param  WP_User|null      $user     User object when available.
+	 * @param  WP_Session_Tokens $manager  Session manager.
+	 *
+	 * @return void
+	 */
+	private function logout_oldest( $user_id, array $sessions, $user = null, $manager = null ) {
+		$manager          = $manager ? $manager : WP_Session_Tokens::get_instance( $user_id );
+		$limit            = $this->get_limit_for_user( $user_id, $user );
+		$current_verifier = $this->get_current_verifier();
+		$total            = count( $sessions );
+
+		if ( $total <= $limit ) {
+			return;
+		}
+
+		$tokens = $this->get_oldest_tokens( $sessions, $total - $limit, $current_verifier );
+
+		if ( empty( $tokens ) ) {
+			return;
+		}
+
+		foreach ( $tokens as $token ) {
+			$this->destroy_verifier_session( $manager, $token );
+		}
+
+		do_action( 'ina_sessionsLoggedOut', $user_id, $tokens, 'logout_oldest' );
+
+		if ( in_array( $current_verifier, $tokens, true ) ) {
+			do_action( 'ina_currentSessionsLoggedOut', $user_id );
+		} else {
+			do_action( 'ina_otherSessionsLoggedOut', $user_id );
+		}
+	}
+
+	/**
+	 * Get the oldest session verifiers.
+	 *
+	 * When login timestamps match, the current session is sorted last so a
+	 * newly created session is not destroyed instead of the older one.
+	 *
+	 * @param  array  $sessions         Sessions keyed by verifier.
+	 * @param  int    $count            Number of verifiers to return.
+	 * @param  string $current_verifier Verifier for the current session.
+	 *
+	 * @return string[]
+	 */
+	private function get_oldest_tokens( array $sessions, int $count, string $current_verifier = '' ): array {
+		$items = array();
+
+		foreach ( $sessions as $verifier => $session ) {
+			$items[] = array(
+				'verifier' => (string) $verifier,
+				'login'    => isset( $session['login'] ) ? (int) $session['login'] : 0,
+			);
+		}
+
+		usort( $items, function ( $a, $b ) use ( $current_verifier ) {
+			if ( $a['login'] === $b['login'] ) {
+				$a_is_current = $a['verifier'] === $current_verifier;
+				$b_is_current = $b['verifier'] === $current_verifier;
+
+				if ( $a_is_current !== $b_is_current ) {
+					return $a_is_current ? 1 : -1;
+				}
+
+				return strcmp( $a['verifier'], $b['verifier'] );
+			}
+
+			return $a['login'] < $b['login'] ? -1 : 1;
+		} );
+
+		return array_column( array_slice( $items, 0, $count ), 'verifier' );
 	}
 
 	/**
