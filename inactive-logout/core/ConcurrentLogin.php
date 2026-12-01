@@ -18,10 +18,25 @@ use WP_User;
 class ConcurrentLogin {
 
 	/**
+	 * User ID captured when WordPress issues a login session.
+	 *
+	 * @var int
+	 */
+	private int $login_user_id = 0;
+
+	/**
+	 * Raw session token captured when WordPress issues a login session.
+	 *
+	 * @var string
+	 */
+	private string $login_token = '';
+
+	/**
 	 * Inactive_Concurrent_Login_Functions constructor.
 	 */
 	public function __construct() {
-		add_action( 'wp_loaded', array( $this, 'concurrent_logins' ) );
+		add_action( 'set_logged_in_cookie', array( $this, 'capture_login_token' ), 10, 6 );
+		add_action( 'wp_login', array( $this, 'enforce_on_login' ), 10, 2 );
 		add_filter( 'wp_authenticate_user', array( $this, 'block_new_login' ), 1000 );
 	}
 
@@ -47,19 +62,54 @@ class ConcurrentLogin {
 	}
 
 	/**
-	 * Enforce logout modes for authenticated sessions.
+	 * Capture the session token created for a successful login.
+	 *
+	 * WordPress creates the session before firing this action but has not sent
+	 * the auth cookie to the browser yet. Holding the token here lets the
+	 * login-time enforcer protect the session that is being established.
+	 *
+	 * @param  string $logged_in_cookie Logged-in cookie value. Unused.
+	 * @param  int    $expire           Cookie grace-period timestamp. Unused.
+	 * @param  int    $expiration       Cookie expiration timestamp. Unused.
+	 * @param  int    $user_id          User ID.
+	 * @param  string $scheme           Authentication scheme. Unused.
+	 * @param  string $token            Raw session token.
 	 *
 	 * @return void
 	 */
-	public function concurrent_logins() {
-		if ( ! $this->user_has_multiple_sessions() ) {
+	public function capture_login_token( $logged_in_cookie, $expire, $expiration, $user_id, $scheme, $token ) {
+		unset( $logged_in_cookie, $expire, $expiration, $scheme );
+
+		$this->login_user_id = absint( $user_id );
+		$this->login_token   = is_string( $token ) ? $token : '';
+	}
+
+	/**
+	 * Enforce logout modes for a newly created login session.
+	 *
+	 * Existing sessions are deliberately left alone: changing the settings or
+	 * loading a page must not log out a user who is already signed in.
+	 *
+	 * @param  string  $user_login Username. Unused.
+	 * @param  WP_User $user       Authenticated user.
+	 *
+	 * @return void
+	 */
+	public function enforce_on_login( $user_login, $user ) {
+		unset( $user_login );
+
+		$user_id          = $user instanceof WP_User ? (int) $user->ID : 0;
+		$captured_user_id = $this->login_user_id;
+		$token            = $this->login_token;
+
+		$this->login_user_id = 0;
+		$this->login_token   = '';
+
+		if ( ! $user_id || '' === $token || $user_id !== $captured_user_id || wp_doing_cron() ) {
 			return;
 		}
 
-		$user_id = get_current_user_id();
-		$user    = wp_get_current_user();
-
-		if ( ! $this->is_user_enforced( $user_id, $user, 'session' ) ) {
+		if ( ! $this->is_user_enforced( $user_id, $user, 'authentication' ) ) {
 			return;
 		}
 
@@ -88,21 +138,23 @@ class ConcurrentLogin {
 			return;
 		}
 
-		$manager  = WP_Session_Tokens::get_instance( $user_id );
-		$sessions = $this->get_verifier_sessions( $manager );
+		$manager      = WP_Session_Tokens::get_instance( $user_id );
+		$sessions     = $this->get_verifier_sessions( $manager );
+		$new_verifier = hash( 'sha256', $token );
 
-		if ( count( $sessions ) < 2 ) {
+		// Without the freshly created session there is nothing safe to protect.
+		if ( ! isset( $sessions[ $new_verifier ] ) ) {
 			return;
 		}
 
 		if ( 'logout_all' === $mode ) {
-			$this->logout_all( $user_id, $sessions );
+			$this->logout_all( $user_id, $sessions, $new_verifier, $manager );
 
 			return;
 		}
 
 		if ( 'logout_oldest' === $mode ) {
-			$this->logout_oldest( $user_id, $sessions, $user, $manager );
+			$this->logout_oldest( $user_id, $sessions, $user, $manager, $new_verifier );
 		}
 	}
 
@@ -256,17 +308,6 @@ class ConcurrentLogin {
 	}
 
 	/**
-	 * Get the verifier for the current session token.
-	 *
-	 * @return string
-	 */
-	private function get_current_verifier(): string {
-		$token = wp_get_session_token();
-
-		return '' !== $token ? hash( 'sha256', $token ) : '';
-	}
-
-	/**
 	 * Whether concurrent login enforcement applies to a user.
 	 *
 	 * @param  int          $user_id User ID.
@@ -377,64 +418,65 @@ class ConcurrentLogin {
 	}
 
 	/**
-	 * Destroy all other sessions for the newest session.
+	 * Destroy every session except the one created by this login.
 	 *
-	 * @param  int   $user_id  User ID.
-	 * @param  array $sessions All sessions for the user.
+	 * @param  int               $user_id      User ID.
+	 * @param  array             $sessions     Sessions keyed by verifier.
+	 * @param  string            $new_verifier Verifier for the new session.
+	 * @param  WP_Session_Tokens $manager      Session manager.
 	 *
 	 * @return void
 	 */
-	private function logout_all( $user_id, array $sessions ) {
-		$current_verifier = $this->get_current_verifier();
-
-		$newest  = max( wp_list_pluck( $sessions, 'login' ) );
-		$session = $this->get_current_session();
-
-		if ( ! is_array( $session ) || empty( $session['login'] ) ) {
+	private function logout_all( $user_id, array $sessions, string $new_verifier, $manager ) {
+		if ( ! isset( $sessions[ $new_verifier ] ) ) {
 			return;
 		}
 
-		if ( (int) $session['login'] === (int) $newest ) {
-			$destroyed = array_values( array_diff( array_keys( $sessions ), array( $current_verifier ) ) );
+		$destroyed = array_values( array_diff( array_keys( $sessions ), array( $new_verifier ) ) );
 
-			wp_destroy_other_sessions();
-
-			if ( ! empty( $destroyed ) ) {
-				do_action( 'ina_sessionsLoggedOut', $user_id, $destroyed, 'logout_all' );
-			}
-
-			do_action( 'ina_otherSessionsLoggedOut', $user_id );
-
+		if ( empty( $destroyed ) ) {
 			return;
 		}
 
-		wp_destroy_current_session();
+		foreach ( $destroyed as $verifier ) {
+			$this->destroy_verifier_session( $manager, $verifier );
+		}
 
-		do_action( 'ina_sessionsLoggedOut', $user_id, array( $current_verifier ), 'logout_all' );
-		do_action( 'ina_currentSessionsLoggedOut', $user_id );
+		do_action( 'ina_sessionsLoggedOut', $user_id, $destroyed, 'logout_all' );
+		do_action( 'ina_otherSessionsLoggedOut', $user_id );
 	}
 
 	/**
 	 * Destroy the oldest sessions until the user is within the limit.
 	 *
-	 * @param  int               $user_id  User ID.
-	 * @param  array             $sessions Sessions keyed by verifier.
-	 * @param  WP_User|null      $user     User object when available.
-	 * @param  WP_Session_Tokens $manager  Session manager.
+	 * The session created by this login is never a candidate, so a fresh login
+	 * cannot be undone by the enforcement that it triggered.
+	 *
+	 * @param  int               $user_id      User ID.
+	 * @param  array             $sessions     Sessions keyed by verifier.
+	 * @param  WP_User|null      $user         User object when available.
+	 * @param  WP_Session_Tokens $manager      Session manager.
+	 * @param  string            $new_verifier Verifier for the new session.
 	 *
 	 * @return void
 	 */
-	private function logout_oldest( $user_id, array $sessions, $user = null, $manager = null ) {
-		$manager          = $manager ? $manager : WP_Session_Tokens::get_instance( $user_id );
-		$limit            = $this->get_limit_for_user( $user_id, $user );
-		$current_verifier = $this->get_current_verifier();
-		$total            = count( $sessions );
+	private function logout_oldest( $user_id, array $sessions, $user, $manager, string $new_verifier ) {
+		$limit    = $this->get_limit_for_user( $user_id, $user );
+		$total    = count( $sessions );
+		$to_prune = $total - $limit;
 
-		if ( $total <= $limit ) {
+		if ( $to_prune < 1 || ! isset( $sessions[ $new_verifier ] ) ) {
 			return;
 		}
 
-		$tokens = $this->get_oldest_tokens( $sessions, $total - $limit, $current_verifier );
+		$candidates = $sessions;
+		unset( $candidates[ $new_verifier ] );
+
+		if ( empty( $candidates ) ) {
+			return;
+		}
+
+		$tokens = $this->get_oldest_tokens( $candidates, min( $to_prune, count( $candidates ) ), $new_verifier );
 
 		if ( empty( $tokens ) ) {
 			return;
@@ -445,12 +487,7 @@ class ConcurrentLogin {
 		}
 
 		do_action( 'ina_sessionsLoggedOut', $user_id, $tokens, 'logout_oldest' );
-
-		if ( in_array( $current_verifier, $tokens, true ) ) {
-			do_action( 'ina_currentSessionsLoggedOut', $user_id );
-		} else {
-			do_action( 'ina_otherSessionsLoggedOut', $user_id );
-		}
+		do_action( 'ina_otherSessionsLoggedOut', $user_id );
 	}
 
 	/**

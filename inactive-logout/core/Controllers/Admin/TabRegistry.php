@@ -66,7 +66,7 @@ class TabRegistry {
 
 	protected function __construct() {
 		$this->tabs = [
-			'ina-idle'         => [
+			'ina-idle'           => [
 				'label'      => __( 'Idle Logout', 'inactive-logout' ),
 				'heading'    => __( 'Idle Logout Settings', 'inactive-logout' ),
 				'icon'       => 'dashicons-clock',
@@ -75,8 +75,9 @@ class TabRegistry {
 				'group'      => 'session',
 				'general'    => true,
 				'legacy_tab' => 'ina-basic',
+				'is_pro'     => false,
 			],
-			'ina-redirect'     => [
+			'ina-redirect'       => [
 				'label'      => __( 'Redirection', 'inactive-logout' ),
 				'heading'    => __( 'Redirection Settings', 'inactive-logout' ),
 				'icon'       => 'dashicons-external',
@@ -85,8 +86,9 @@ class TabRegistry {
 				'group'      => 'session',
 				'general'    => true,
 				'legacy_tab' => 'ina-basic',
+				'is_pro'     => false,
 			],
-			'ina-toast'        => [
+			'ina-toast'          => [
 				'label'      => __( 'Toast Logout', 'inactive-logout' ),
 				'heading'    => __( 'Toast Logout Settings', 'inactive-logout' ),
 				'icon'       => 'dashicons-megaphone',
@@ -95,8 +97,9 @@ class TabRegistry {
 				'group'      => 'session',
 				'general'    => true,
 				'legacy_tab' => 'ina-basic',
+				'is_pro'     => false,
 			],
-			'ina-localization' => [
+			'ina-localization'   => [
 				'label'      => __( 'Localization', 'inactive-logout' ),
 				'heading'    => __( 'Localization Settings', 'inactive-logout' ),
 				'icon'       => 'dashicons-translation',
@@ -105,8 +108,9 @@ class TabRegistry {
 				'group'      => 'session',
 				'general'    => true,
 				'legacy_tab' => 'ina-basic',
+				'is_pro'     => false,
 			],
-			'ina-advanced'     => [
+			'ina-advanced'       => [
 				'label'       => __( 'Role Based', 'inactive-logout' ),
 				'heading'     => __( 'Role Based Settings', 'inactive-logout' ),
 				'description' => __( 'Configure timeout, redirect, and login rules for each user role.', 'inactive-logout' ),
@@ -114,8 +118,9 @@ class TabRegistry {
 				'template'    => 'settings/tabs/role-based/panel.php',
 				'group'       => 'access',
 				'general'     => false,
+				'is_pro'     => false,
 			],
-			'ina-login-limits' => [
+			'ina-login-limits'   => [
 				'label'      => __( 'Login Limits', 'inactive-logout' ),
 				'heading'    => __( 'Login Limit Settings', 'inactive-logout' ),
 				'icon'       => 'dashicons-lock',
@@ -124,8 +129,9 @@ class TabRegistry {
 				'group'      => 'access',
 				'general'    => true,
 				'legacy_tab' => 'ina-basic',
+				'is_pro'     => false,
 			],
-			'ina-user-based'   => [
+			'ina-user-based'     => [
 				'label'       => __( 'User Based', 'inactive-logout' ),
 				'heading'     => __( 'User Based Settings', 'inactive-logout' ),
 				'description' => __( 'Configure timeout, redirect, and more by user.', 'inactive-logout' ),
@@ -133,6 +139,7 @@ class TabRegistry {
 				'template'    => 'settings/tabs/user-based/panel.php',
 				'group'       => 'access',
 				'general'     => false,
+				'is_pro'      => true,
 			],
 			'ina-track-sessions' => [
 				'label'       => __( 'Track Sessions', 'inactive-logout' ),
@@ -142,8 +149,9 @@ class TabRegistry {
 				'template'    => 'settings/tabs/track-sessions/panel.php',
 				'group'       => 'access',
 				'general'     => false,
+				'is_pro'      => true,
 			],
-			'ina-support'      => [
+			'ina-support'        => [
 				'label'       => __( 'Support', 'inactive-logout' ),
 				'heading'     => __( 'Support & Resources', 'inactive-logout' ),
 				'description' => __( 'Get help, explore documentation, or upgrade to unlock advanced session controls.', 'inactive-logout' ),
@@ -151,6 +159,7 @@ class TabRegistry {
 				'template'    => 'settings/tabs/support/panel.php',
 				'group'       => 'help',
 				'general'     => false,
+				'is_pro'     => false,
 			],
 		];
 
@@ -259,6 +268,7 @@ class TabRegistry {
 	 * Get the server-rendered panel heading for a tab.
 	 *
 	 * @param string $slug Canonical or legacy tab slug.
+	 *
 	 * @return string
 	 */
 	public function getHeading( string $slug ): string {

@@ -4,7 +4,7 @@ Tags: security, idle logout, logout, user redirection, login limit
 Donate link: https://www.paypal.com/donate?hosted_button_id=2UCQKR868M9WE
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 3.7.0
+Stable tag: 3.7.1
 License: GPLv2 or later
 Requires PHP: 7.4
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -40,7 +40,7 @@ It runs for logged-in users in wp-admin and on the front end. Wake-up messages c
 
 **Limit Login & Session Control**
 
-* **Prevent Account Sharing:** Cap the number of active sessions per user. When the limit is reached, choose to **Logout Oldest**, **Logout All**, or **Block New** logins.
+* **Prevent Account Sharing:** Cap the number of active sessions per user. When the limit is reached, choose to **Logout Oldest**, **Logout All**, or **Block New** logins. Limits apply at login, so changing settings never ends an existing session.
 * **Role-Based Rules:** Apply custom timeouts, logout redirects, idle-logout exclusions, and login-limit enforcement by user role. Per-role and per-user login limit numbers are available in Pro.Ω
 * **Custom Session Lengths:** Override WordPress defaults with separate expiration rules for standard logins and "Remember Me" sessions.
 
@@ -117,7 +117,11 @@ Slim Stat Analytics: Users using "Slimstat Analytics" plugin version upto 4.6.2 
 
 == Changelog ==
 
-= 3.7.0 - November 27th, 2026 =
+= 3.7.1 - December 1st, 2026 =
+* Fixed: Resolved an issue where the Login Limit feature could behave unexpectedly, sometimes logging out the current session when enabled.
+* Updated: Minor UI Adjustments.
+
+= 3.7.0 - November 29th, 2026 =
 * Added: Optional iframe activity tracking so embedded videos and other framed content keep the session active.
 * Added: Session Length settings to control login and Remember Me session durations from the Idle Logout page.
 * Changed: Internal helpers split into focused classes; the legacy Helpers facade remains for addon compatibility.
@@ -127,6 +131,8 @@ Slim Stat Analytics: Users using "Slimstat Analytics" plugin version upto 4.6.2 
 * Added: Login Limits now owns concurrent login modes: Logout Oldest, Logout All, and Block New.
 * Added: Concurrent User Limit renamed to Login Limit.
 * Changed: Enforcement now honors the global toggle and the per-role Limit Logins setting for every login attempt.
+* Fixed: Login Limit cleanup now runs only on successful login, so enabling limits no longer logs out an existing session.
+* Fixed: Logout Oldest and Logout All now always preserve the newly created session.
 * Changed: Role-based settings now use a responsive card grid instead of tables.
 * Added: Last Active user column and the shared __ina_last_active_session timestamp.
 * Changed: Last Active now displays relative times such as "10 secs ago", "1 minute ago", and "2 hours ago".
