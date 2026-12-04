@@ -58,7 +58,6 @@ class Common {
 		}
 		wp_reset_postdata();
 		wp_send_json( $posts );
-		wp_die();
 	}
 
 	public function filterPostPagesId() {
@@ -72,7 +71,6 @@ class Common {
 		}
 		wp_reset_postdata();
 		wp_send_json( $posts );
-		wp_die();
 	}
 
 	private static ?Common $_instance = null;

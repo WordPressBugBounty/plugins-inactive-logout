@@ -4,7 +4,7 @@ Tags: security, idle logout, logout, user redirection, login limit
 Donate link: https://www.paypal.com/donate?hosted_button_id=2UCQKR868M9WE
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 3.7.1
+Stable tag: 3.7.2
 License: GPLv2 or later
 Requires PHP: 7.4
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -116,6 +116,10 @@ Slim Stat Analytics: Users using "Slimstat Analytics" plugin version upto 4.6.2 
 4. Multi User Role Screen
 
 == Changelog ==
+
+= 3.7.2 - December 3rd, 2026 =
+* Updated: Settings UI Adjustments.
+* Updated: Text Translation strings.
 
 = 3.7.1 - December 1st, 2026 =
 * Fixed: Resolved an issue where the Login Limit feature could behave unexpectedly, sometimes logging out the current session when enabled.

@@ -36,7 +36,7 @@ foreach ( (array) $panel['attributes'] as $ina_attribute => $ina_value ) {
 			        name="<?php echo esc_attr( $panel['submit_name'] ); ?>"
 			        value="<?php echo esc_attr( $panel['submit_label'] ); ?>"
 			        class="ina-button ina-button-primary ina-settings-save-button"
-			        data-loading="<?php echo esc_attr( __( 'Saving.. Please wait', 'inactive-logout' ) ); ?>..."><?php echo esc_html( $panel['submit_label'] ); ?></button>
+			        data-loading="<?php echo esc_attr( __( 'Saving..', 'inactive-logout' ) ); ?>..."><?php echo esc_html( $panel['submit_label'] ); ?></button>
 		<?php endif; ?>
 	</div>
 

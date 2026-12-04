@@ -150,8 +150,6 @@ class StoreController {
 			'code' => 1,
 			'msg'  => esc_html__( 'Reset advanced settings successful.', 'inactive-logout' ),
 		) );
-
-		wp_die();
 	}
 
 	private static ?StoreController $_instance = null;

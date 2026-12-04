@@ -161,7 +161,7 @@ $ina_global_concurrent_login   = ! empty( OptionHelper::get( '__ina_concurrent_l
                                             <span class="ina-role-settings__field-label">
                                                 <?php esc_html_e( 'Multiple Logins', 'inactive-logout' ); ?>
                                                 <span class="tooltip"><span class="dashicons dashicons-info"></span>
-                                                    <span class="tooltiptext tooltiptext-left"><?php esc_html_e( 'Checking below will prevent the selected user role from logging in at multiple locations.', 'inactive-logout' ); ?></span>
+                                                    <span class="tooltiptext"><?php esc_html_e( 'Checking below will prevent the selected user role from logging in at multiple locations.', 'inactive-logout' ); ?></span>
                                                 </span>
                                             </span>
                                     <div class="ina-role-settings__field-control">
@@ -194,10 +194,7 @@ $ina_global_concurrent_login   = ! empty( OptionHelper::get( '__ina_concurrent_l
         <?php do_action( 'ina__after_advanced_form_elements' ); ?>
 
         <div class="ina-adv-submit-wrapper">
-            <input type="submit" name="adv_submit" id="submit" class="ina-button ina-button-primary"
-                   value="<?php esc_html_e( 'Save Changes', 'inactive-logout' ); ?>">
-            <a id="ina-reset-adv-data" class="ina-button button-reset-ina"
-               data-msg="<?php esc_html_e( 'Are you sure you want to erase all advanced settings? This cannot be undone.', 'inactive-logout' ); ?>"><?php esc_html_e( 'Reset Role Based Settings', 'inactive-logout' ); ?></a>
+            <a id="ina-reset-adv-data" class="ina-button button-reset-ina" data-msg="<?php esc_html_e( 'Are you sure you want to erase all advanced settings? This cannot be undone.', 'inactive-logout' ); ?>"><?php esc_html_e( 'Reset Role Based Settings', 'inactive-logout' ); ?></a>
         </div>
     </div>
 </form>

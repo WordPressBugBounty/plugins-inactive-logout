@@ -40,7 +40,7 @@ foreach ( $ina_registry->getGroups() as $ina_group ) {
         </div>
     <?php endforeach; ?>
 
-    <div class="submit submit-wrapper">
-        <input type="submit" name="submit" id="ina-settings-save" class="ina-button ina-button-primary ina-settings-save-button" data-loading="<?php esc_attr_e( 'Saving.. Please wait', 'inactive-logout' ); ?>..." value="<?php esc_attr_e( 'Save Changes', 'inactive-logout' ); ?>">
-    </div>
+<!--    <div class="submit submit-wrapper">-->
+<!--        <input type="submit" name="submit" id="ina-settings-save" class="ina-button ina-button-primary ina-settings-save-button" data-loading="--><?php //esc_attr_e( 'Saving..', 'inactive-logout' ); ?><!--..." value="--><?php //esc_attr_e( 'Save', 'inactive-logout' ); ?><!--">-->
+<!--    </div>-->
 </form>

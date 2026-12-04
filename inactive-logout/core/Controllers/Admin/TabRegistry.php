@@ -152,7 +152,7 @@ class TabRegistry {
 				'is_pro'      => true,
 			],
 			'ina-support'        => [
-				'label'       => __( 'Support', 'inactive-logout' ),
+				'label'       => __( 'Resources', 'inactive-logout' ),
 				'heading'     => __( 'Support & Resources', 'inactive-logout' ),
 				'description' => __( 'Get help, explore documentation, or upgrade to unlock advanced session controls.', 'inactive-logout' ),
 				'icon'        => 'dashicons-admin-comments',

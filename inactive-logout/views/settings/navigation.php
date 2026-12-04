@@ -25,6 +25,7 @@ $ina_active_tab = isset( $active_tab )
 <div class="ina-settings-sidebar">
     <div class="ina-settings-sidebar__logo">
         <img src="<?php echo esc_url( INACTIVE_LOGOUT_DIR_URI . 'assets/logo-purple-300x135.png' ); ?>" alt="<?php echo esc_attr__( 'Inactive Logout', 'inactive-logout' ); ?>"/>
+        <p><strong>v.<?php echo INACTIVE_LOGOUT_VERSION; ?></strong></p>
     </div>
     <nav class="ina-settings-nav-wrapper" aria-label="<?php echo esc_attr__( 'Settings', 'inactive-logout' ); ?>">
         <?php foreach ( $ina_registry->getGroups() as $ina_group ) : ?>
@@ -50,21 +51,19 @@ $ina_active_tab = isset( $active_tab )
                                 ]
                         );
                         ?>
-                        <a href="<?php echo esc_url( $ina_item_url ); ?>"
-                           class="nav-tab-custom <?php echo $ina_item_active ? 'nav-tab-active' : ''; ?>"
-                                <?php echo $ina_item_active ? 'aria-current="page"' : ''; ?>>
+                        <a href="<?php echo esc_url( $ina_item_url ); ?>" class="nav-tab-custom <?php echo $ina_item_active ? 'nav-tab-active' : ''; ?> <?php echo $ina_item['is_pro'] || ('ina-advanced' === $ina_item['slug'] && ! empty( OptionHelper::get( '__ina_enable_timeout_multiusers' ) )) ? 'nav-justify-contents' : ''; ?>" <?php echo $ina_item_active ? 'aria-current="page"' : ''; ?>>
                             <div class="nav-tab-custom-link">
                                 <span class="dashicons <?php echo esc_attr( $ina_item['icon'] ); ?>" aria-hidden="true"></span>
                                 <?php echo esc_html( $ina_item['label'] ); ?>
-                                <?php
-                                if ( 'ina-advanced' === $ina_item['slug'] && ! empty( OptionHelper::get( '__ina_enable_timeout_multiusers' ) ) ) {
-                                    ?>
-                                    <span class="dashicons dashicons-yes-alt ina-settings-nav__enabled" aria-hidden="true"></span>
-                                    <?php
-                                }
-                                ?>
                             </div>
-                            <?php if ( $ina_item['is_pro'] ) { ?>
+                            <?php
+                            if ( 'ina-advanced' === $ina_item['slug'] && ! empty( OptionHelper::get( '__ina_enable_timeout_multiusers' ) ) ) {
+                                ?>
+                                <span class="ina-settings-nav__enabled" aria-hidden="true"></span>
+                                <?php
+                            }
+                            ?>
+                            <?php if ( $ina_item['is_pro'] && ! CompatibilityHelper::isProActive() ) { ?>
                                 <span class="nav-tab-custom-link-pro-tag"><strong><?php esc_html_e( 'Pro', 'inactive-logout' ); ?></strong></span>
                             <?php } ?>
                         </a>

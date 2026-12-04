@@ -39,7 +39,7 @@ class SettingsPanel {
 			'description'  => '',
 			'form_id'      => '',
 			'submit_name'  => 'submit',
-			'submit_label' => __( 'Save Changes', 'inactive-logout' ),
+			'submit_label' => __( 'Save', 'inactive-logout' ),
 			'classes'      => '',
 			'body_classes' => '',
 			'attributes'   => [],

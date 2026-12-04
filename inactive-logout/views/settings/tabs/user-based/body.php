@@ -47,13 +47,13 @@ if ( ! defined( 'ABSPATH' ) ) {
         <th class="manage-column" style="width:10%;">
             Multiple Logins
             <div class="tooltip"><span class="dashicons dashicons-info"></span>
-                <span class="tooltiptext tooltiptext-left">Checking below will prevent the selected user role from logging in at multiple locations.</span>
+                <span class="tooltiptext">Checking below will prevent the selected user role from logging in at multiple locations.</span>
             </div>
         </th>
         <th class="manage-column" style="width:8%">
             Limit Logins
             <div class="tooltip"><span class="dashicons dashicons-info"></span>
-                <span class="tooltiptext tooltiptext-left">This will only work when "multiple logins" option is checked.</span>
+                <span class="tooltiptext">This will only work when "multiple logins" option is checked.</span>
             </div>
         </th>
         <th class="manage-column" style="width:20%;">Login Redirect</th>
